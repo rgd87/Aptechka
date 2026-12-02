@@ -283,5 +283,7 @@ globals = {
     "AbbreviateNumbers",
     "UnitFrameUtil",
     "EditModeManagerFrame",
+    "GameTooltip_SetDefaultAnchor",
+    "C_Secrets",
     "UnitPowerMissing",
 }

@@ -2713,15 +2713,18 @@ local onenter = function(self)
         FrameSetJob(self, config.MouseoverStatus, true)
     end
     if AptechkaDB.global.disableTooltip or UnitAffectingCombat("player") then return end
-    UnitFrame_OnEnter(self)
-    self:SetScript("OnUpdate", UnitFrame_OnUpdate)
+    local unit = self:GetAttribute("unit")
+    if unit and UnitExists(unit) then
+        GameTooltip_SetDefaultAnchor(GameTooltip, self)
+        GameTooltip:SetUnit(unit)
+        GameTooltip:Show()
+    end
 end
 local onleave = function(self)
     if self.OnMouseLeaveFunc then self:OnMouseLeaveFunc() end
     Aptechka.currentMouseoverFrame = nil
     FrameSetJob(self, config.MouseoverStatus, false)
-    UnitFrame_OnLeave(self)
-    self:SetScript("OnUpdate", nil)
+    GameTooltip:Hide()
 end
 
 do

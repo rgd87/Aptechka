@@ -3426,11 +3426,11 @@ local function Reconf(self)
         debuffContainer:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Vertical)
         local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
         debuffContainer:SetFlowLayoutPadding(pixelperfect(stripSize-1),0,0,0) -- LRTB
-        -- This badly taints in BGs for some reason, even outside combat, even if you don't resize the aura buttons
 
-        local inInstance, instanceType = IsInInstance()
-        if inInstance and (instanceType == "pvp" or instanceType == "arena") then return end
-
+        if C_Secrets.ShouldAurasBeSecret() then return end
+        -- You can modify existing pooled buttons (e.g., resizing, changing font strings, adjusting border colors, or toggling textures)
+        -- using standard addon code only outside of combat and outside of arenas/battlegrounds. In combat, changes must be deferred via PLAYER_REGEN_ENABLED,
+        -- and in instanced PvP, direct tainted access to the buttons is blocked.
         for _, debuffGroup in ipairs(debuffGroups) do
             local count = debuffContainer:GetAuraGroupFrameCount(debuffGroup)
             if count and count > 0 then
@@ -3525,8 +3525,7 @@ local function Reconf(self)
         local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
         debuffContainer:SetFlowLayoutPadding(0,0,0,pixelperfect(stripSize-1)) -- LRTB
 
-        local inInstance, instanceType = IsInInstance()
-        if inInstance and (instanceType == "pvp" or instanceType == "arena") then return end
+        if not C_Secrets.ShouldAurasBeSecret() then return end
 
         for _, debuffGroup in ipairs(debuffGroups) do
             local count = debuffContainer:GetAuraGroupFrameCount(debuffGroup)
@@ -3875,9 +3874,8 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetDurationCooldown(button.cd)
             button:SetApplicationCount(button.count)
             button:AddDispelTypeTexture(button.debuffTypeTexture, dispelOptions)
-            if button.AddAuraShownAnimation then
-                button:AddAuraShownAnimation(button.eyeCatcher)
-            end
+            -- button:AddAuraShownAnimation(button.eyeCatcher)
+            -- button:AddAuraAssignedAnimation(button.eyeCatcher)
         end,
     });
     debuffs:SetAuraGroupLayout("debuffIconsBIG", { elementSpacing = pixelperfect(1) })
@@ -3899,9 +3897,9 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetDurationCooldown(button.cd)
             button:SetApplicationCount(button.count)
             button:AddDispelTypeTexture(button.debuffTypeTexture, dispelOptions)
-            if button.AddAuraShownAnimation then
-                button:AddAuraShownAnimation(button.eyeCatcher)
-            end
+            -- both of them just randomly repeat, disabling
+            -- button:AddAuraShownAnimation(button.eyeCatcher)
+            -- button:AddAuraAssignedAnimation(button.eyeCatcher)
         end,
     });
     local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
