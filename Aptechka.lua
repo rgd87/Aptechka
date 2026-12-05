@@ -30,6 +30,8 @@ local GetActiveSpecGroup = C_SpecializationInfo.GetActiveSpecGroup
 local HasIncomingSummon = C_IncomingSummon and C_IncomingSummon.HasIncomingSummon
 local UnitGetDetailedHealPrediction = UnitGetDetailedHealPrediction
 local COMBATLOG_OBJECT_AFFILIATION_UPTORAID = COMBATLOG_OBJECT_AFFILIATION_RAID + COMBATLOG_OBJECT_AFFILIATION_PARTY + COMBATLOG_OBJECT_AFFILIATION_MINE
+local isAurasSecret = false
+local ShouldAurasBeSecret = C_Secrets.ShouldAurasBeSecret
 
 local dummyNil = function() return nil end
 local dummyFalse = function() return false end
@@ -317,6 +319,7 @@ function Aptechka.PLAYER_LOGIN(self,event,arg1)
     local categories = {"auras", "traces"}
     if not AptechkaConfigCustom[class] then AptechkaConfigCustom[class] = {} end
 
+    Aptechka.auraWhitelists = {}
     -- Creates AptechkaConfigMerged, and updates 'config' upvalue
     Aptechka:GenerateMergedConfig()
 
@@ -508,7 +511,7 @@ function Aptechka.PLAYER_LOGIN(self,event,arg1)
     -- self:UpdateOutgoingCastsConfig()
 
 
-    -- self:RegisterEvent("UNIT_AURA")
+    self:RegisterEvent("UNIT_AURA")
     self:RegisterEvent("SPELLS_CHANGED")
     self:RegisterEvent("GROUP_ROSTER_UPDATE")
     self:RegisterEvent("PLAYER_ROLES_ASSIGNED")
@@ -635,18 +638,18 @@ function Aptechka:GenerateMergedConfig()
     local globalConfig = AptechkaConfigCustom["GLOBAL"]
     if globalConfig then
         fixOldAuraFormat(globalConfig.auras)
-        fixOldAuraFormat(globalConfig.traces)
+        -- fixOldAuraFormat(globalConfig.traces)
         fixRemovedDefaultSpells(globalConfig.auras, config.GLOBAL.auras)
-        fixRemovedDefaultSpells(globalConfig.traces, config.GLOBAL.traces)
+        -- fixRemovedDefaultSpells(globalConfig.traces, config.GLOBAL.traces)
     end
     Aptechka.util.MergeTable(AptechkaConfigMerged.GLOBAL, globalConfig)
 
     local classConfig = AptechkaConfigCustom[class]
     if classConfig then
         fixOldAuraFormat(classConfig.auras)
-        fixOldAuraFormat(classConfig.traces)
+        -- fixOldAuraFormat(classConfig.traces)
         fixRemovedDefaultSpells(classConfig.auras, config[class].auras)
-        fixRemovedDefaultSpells(classConfig.traces, config[class].traces)
+        -- fixRemovedDefaultSpells(classConfig.traces, config[class].traces)
     end
     Aptechka.util.MergeTable(AptechkaConfigMerged[class], classConfig)
 
@@ -655,15 +658,15 @@ function Aptechka:GenerateMergedConfig()
 
     -- Merge GLOBAL anc CLASS into one
     config.auras = config.GLOBAL.auras
-    config.traces = config.GLOBAL.traces
+    -- config.traces = config.GLOBAL.traces
     Aptechka.util.MergeTable(config.auras, config[class].auras)
-    Aptechka.util.MergeTable(config.traces, config[class].traces)
+    -- Aptechka.util.MergeTable(config.traces, config[class].traces)
     config.GLOBAL = nil
     config[class] = nil
 
 
     -- Template application
-    helpers.UnwrapConfigTemplates(AptechkaConfigMerged.traces)
+    -- helpers.UnwrapConfigTemplates(AptechkaConfigMerged.traces)
     helpers.UnwrapConfigTemplates(AptechkaConfigMerged.auras)
 
     -- Updating upvalues
@@ -676,7 +679,8 @@ function Aptechka:GenerateMergedConfig()
 
     -- filling up ranks for auras
     local cloneIDs = {}
-    local rankCategories = { "auras", "traces" }
+    -- local rankCategories = { "auras", "traces" }
+    local rankCategories = { "auras" }
     local tempTable = {}
     for _, category in ipairs(rankCategories) do
         table_wipe(tempTable)
@@ -715,6 +719,8 @@ function Aptechka:GenerateMergedConfig()
             end
         end
     end
+
+    Aptechka:GenerateWhitelists()
 end
 
 local uniqueToken = 0
@@ -757,6 +763,28 @@ function Aptechka:UpdatePetGroupConfig()
     if group_headers.pet then
         group_headers.pet:UpdateVisibility()
     end
+end
+
+function Aptechka:GenerateWhitelists()
+    local whitelists = {}
+    -- Regenerate spell lists for aura containers
+    for spellID, opts in pairs(config.auras) do
+        local slot = opts.slot
+        if slot then
+            local list = whitelists[slot]
+            if not list then
+                list = {}
+                whitelists[slot] = list
+            end
+            whitelists[slot][spellID] = true
+        end
+    end
+    Aptechka.auraWhitelists = whitelists
+end
+
+function Aptechka:GetSpellsForAuraSlot(slotName)
+    local list = Aptechka.auraWhitelists[slotName] or {}
+    return list
 end
 
 function Aptechka.FrameUpdateName(frame, unit)
@@ -1170,9 +1198,11 @@ local function FrameStartTrace(frame, unit, opts, ...)
 end
 Aptechka.FrameStartTrace = FrameStartTrace
 
+--[==[
 local function FrameBumpAuraEvent(frame, unit, spellID)
     frame.auraEvents[spellID] = GetTime()
 end
+]==]
 
 local function FrameLaunchFloatingIcon(frame, unit, spellID)
     local widget = frame.floatingIcon
@@ -1246,6 +1276,7 @@ function Aptechka.UNIT_FLAGS(self, event, unit)
 end
 
 function Aptechka:PLAYER_ENTERING_WORLD(event)
+    self:CheckShouldAurasBeSecret()
     Aptechka:LayoutUpdate()
 
     self:ForEachFrame(Aptechka.FrameUpdateIncomingSummon)
@@ -1525,7 +1556,7 @@ function Aptechka.FrameOnEnteredVehicle(frame, unit)
             Aptechka.FrameUpdateHealAbsorb(frame, vehicleUnit)
             Aptechka.FrameCheckPhase(frame, vehicleUnit)
             Aptechka.FrameUpdateIncomingRes(frame, vehicleUnit)
-            -- Aptechka.FrameScanAuras(frame, vehicleUnit)
+            Aptechka.FrameScanAuras(frame, vehicleUnit)
 
             -- Aptechka.FrameUpdateMindControl(frame, vehicleUnit) -- pet unit will be marked as 'charmed'
 
@@ -1572,6 +1603,7 @@ function Aptechka.FrameOnExitedVehicle(frame, unit)
     Aptechka.FrameUpdatePower(frame, owner, ptype)
     Aptechka.FrameUpdateAbsorb(frame, owner)
     Aptechka.FrameUpdateHealAbsorb(frame, owner)
+    Aptechka.FrameScanAuras(frame, owner)
     frame.BuffContainer:SetUnit(owner)
     frame.DebuffContainer:SetUnit(owner)
     -- Aptechka.FrameUpdateMindControl(frame, owner)
@@ -1792,21 +1824,42 @@ function Aptechka:PLAYER_ROLES_ASSIGNED()
     Aptechka:ForEachFrame(Aptechka.FrameCheckRoles)
 end
 
+function Aptechka:CheckShouldAurasBeSecret()
+    local wasAurasSecret = isAurasSecret
+    isAurasSecret = C_Secrets.ShouldAurasBeSecret() or UnitAffectingCombat("player")
+    if wasAurasSecret ~= isAurasSecret then
+        if isAurasSecret then
+            self:UnregisterEvent("UNIT_AURA")
+            Aptechka:ForEachFrame(Aptechka.FrameClearUnsafeAuras)
+        else
+            self:RegisterEvent("UNIT_AURA")
+            Aptechka:ForEachFrame(Aptechka.FrameScanAuras)
+        end
+        wasAurasSecret = isAurasSecret
+    end
+end
+
 
 function Aptechka.PLAYER_REGEN_DISABLED(self,event)
+    self:CheckShouldAurasBeSecret()
     if showRaidBuffs then
+        --[=[
         Aptechka:ForEachFrame(function(frame, unit)
             frame.BuffContainer:SetAuraSlotFilterString("raidBuff1", "HELPFUL|RAID_IN_COMBAT")
             frame.BuffContainer:SetAuraSlotFilterString("raidBuff2", "HELPFUL|RAID_IN_COMBAT")
         end)
+        ]=]
     end
 end
 function Aptechka.PLAYER_REGEN_ENABLED(self,event)
+    self:CheckShouldAurasBeSecret()
     if showRaidBuffs then
+        --[=[
         Aptechka:ForEachFrame(function(frame, unit)
             frame.BuffContainer:SetAuraSlotFilterString("raidBuff1", "HELPFUL") --|RAID
             frame.BuffContainer:SetAuraSlotFilterString("raidBuff2", "HELPFUL") --|RAID
         end)
+        ]=]
     end
 
     if self.shouldReconfAFterCombat then
@@ -2233,6 +2286,7 @@ local function updateUnitButton(self, unit)
     Aptechka.FrameUpdateHealthMaxModifiersChanged(self, unit)
     Aptechka.FrameUpdateConnection(self, owner)
     Aptechka.FrameUpdateIncomingSummon(self, owner)
+    Aptechka.FrameScanAuras(self, unit)
 
     if AptechkaDB.global.showAFK then
         Aptechka.FrameUpdateAFK(self, owner)
@@ -2820,7 +2874,7 @@ function Aptechka.SetupFrame(header, frameName)
     local state = f.state
 
     f.activeAuras = {}
-    f.auraEvents = {}
+    -- f.auraEvents = {}
 
     config.GridSkin(f)
     if Aptechka.db.global.disableAbsorbBar then
@@ -3112,6 +3166,168 @@ function Aptechka:ForEachFrameOptsWidget(frame, opts, func, ...)
             func(frame[slot], slot, ...)
         end
     end
+end
+
+
+local GetRealID = function(id) return type(id) == "table" and id[1] or id end
+
+local encountered = {}
+
+-----------------------
+-- AURAS
+-----------------------
+
+local function IndicatorAurasProc(frame, unit, index, slot, filter, name, icon, count, debuffType, duration, expirationTime, caster, isStealable, nameplateShowSelf, spellID )
+    -- local name, icon, count, _, duration, expirationTime, caster, _,_, spellID = UnitAura(unit, i, auraType)
+
+    local opts = auras[spellID] or loadedAuras[spellID]
+    if opts and not opts.disabled then
+        local anySource = not opts.isMine
+        if caster == "player" or anySource then
+            local realID = GetRealID(opts.id)
+            opts.realID = realID
+
+            if anySource then
+                local alreadyEncounteredCaster = encountered[realID]
+                if alreadyEncounteredCaster and alreadyEncounteredCaster == "player" then
+                    return
+                end
+            end
+
+            encountered[realID] = caster or true
+
+            local status = true
+            if opts.isMissing then status = false end
+
+            local minduration = opts.extend_below
+            if minduration and duration < minduration then
+                duration = minduration
+            end
+            -- local hash = GetAuraHash(spellID, duration, expirationTime, count, caster)
+
+            FrameSetJob(frame, opts, status, "AURA", duration, expirationTime, count, icon, spellID, caster)
+        end
+    end
+end
+
+local function IndicatorAurasPostUpdate(frame, unit)
+    for realID, opts in pairs(frame.activeAuras) do
+        if not encountered[realID] then
+            FrameSetJob(frame, opts, false)
+            frame.activeAuras[realID] = nil
+        end
+    end
+    for missingRealID, missingOpts in pairs(missingFlagSpells) do
+        local isPresent
+        for realID, _ in pairs(encountered) do
+            if missingRealID == realID then
+                isPresent = true
+                break
+            end
+        end
+        if not isPresent then
+            local isKnown = true
+            if missingOpts.isKnownCheck then
+                isKnown = missingOpts.isKnownCheck(unit)
+            end
+            if isKnown then
+                local duration, expirationTime, count, icon, spellID, caster = 0, 0, 0, GetSpellTexture(missingRealID), missingRealID
+                FrameSetJob(frame, missingOpts, true, "AURA", duration, expirationTime, count, icon, spellID, caster)
+            end
+        end
+    end
+end
+
+-- local function BuffProc(frame, unit, index, slot, filter, name, icon, count, debuffType, duration, expirationTime, caster, isStealable, nameplateShowSelf, spellID, canApplyAura, isBossAura)
+--     if isBossAura and not blacklist[spellID] then
+--         local prio = 60
+--         tinsert(debuffList, { slot, index, prio, filter })
+--         return 1
+--     end
+--     return 0
+-- end
+local function UnpackAuraData(auraData)
+    return
+     -- name, icon, count, debuffType, duration, expirationTime, caster, _,_, spellID, canApplyAura, isBossAura
+        auraData.name,
+        auraData.icon,
+        auraData.applications,
+        auraData.dispelName,
+        auraData.duration,
+        auraData.expirationTime,
+        auraData.sourceUnit,
+        nil,
+        nil,
+        auraData.spellId,
+        nil,
+        auraData.isBossAura
+end
+
+local handleBuffs = function(frame, unit, index, slot, filter, auraData)
+    local name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID = UnpackAuraData(auraData)
+
+    IndicatorAurasProc(frame, unit, index, slot, filter,    name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    -- BuffProc(frame, unit, index, slot, filter,    name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+end
+
+--[[
+local handleDebuffs = function(frame, unit, index, slot, filter, auraData)
+    local name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID = UnpackAuraData(auraData)
+    IndicatorAurasProc(frame, unit, index, slot, filter,      name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    DebuffProc(frame, unit, index, slot, filter,      name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    HighlightProc(frame, unit, index, slot, filter,      name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    DispelTypeProc(frame, unit, index, slot, filter,      name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    EffectListProc(frame, unit, index, slot, filter,      name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+end
+]]
+
+function Aptechka.FrameClearUnsafeAuras(frame, unit)
+    for realID, opts in pairs(frame.activeAuras) do
+        FrameSetJob(frame, opts, false)
+        frame.activeAuras[realID] = nil
+    end
+    for missingRealID, missingOpts in pairs(missingFlagSpells) do
+        FrameSetJob(frame, missingOpts, false)
+    end
+end
+
+function Aptechka.FrameScanAuras(frame, unit)
+    if isAurasSecret then return end
+
+    -- indicator cleanup
+    table_wipe(encountered)
+    -- debuffTypeMask = 0
+    -- maxDispelType = 0
+    -- highlightedDebuffsBits = 0
+    -- debuffs cleanup
+    -- table_wipe(debuffList)
+    -- CCListBits = 0
+    -- table_fill(effectDataPrio, -100)
+
+
+    -- visType = UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT"
+
+    -- New API (Universal)
+    ForEachAura(frame, unit, "HELPFUL", 5, handleBuffs)
+    -- ForEachAura(frame, unit, "HARMFUL", 5, handleDebuffs)
+
+    IndicatorAurasPostUpdate(frame, unit)
+    -- DebuffPostUpdate(frame, unit)
+    -- DispelTypePostUpdate(frame, unit)
+    -- EffectListPostUpdate(frame, unit)
+    -- HighlightPostUpdate(frame, unit)
+end
+function Aptechka.ScanAuras(unit)
+    Aptechka:ForEachUnitFrame(unit, Aptechka.FrameScanAuras)
+end
+
+local debugprofilestop = debugprofilestop
+function Aptechka.UNIT_AURA(self, event, unit)
+    if not Roster[unit] then return end
+    -- local beginTime1 = debugprofilestop();
+    Aptechka.ScanAuras(unit)
+    -- local timeUsed1 = debugprofilestop();
+    -- print("ScanAuras", timeUsed1 - beginTime1)
 end
 
 function Aptechka:TestProfileSwaps()

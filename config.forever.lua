@@ -6,6 +6,7 @@ local AG = helpers.AddAuraGlobal
 local DT = helpers.AddDispellType
 local D = helpers.AddDebuff
 local Trace = helpers.AddTrace
+local set = helpers.set
 local pixelperfect = helpers.pixelperfect
 local config = AptechkaDefaultConfig
 local DispelTypes = helpers.DispelTypes
@@ -171,7 +172,7 @@ if playerClass == "PRIEST" then
     ChangeWidgetColorForContainer("bar4",  1, .3, .3)
 
     AddAuraToContainer("raidBuff1", {
-        1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, -- Power Word: Fortitude and Prayer of Fortitude
+        -- 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, -- Power Word: Fortitude and Prayer of Fortitude
         -- 1277462, -- Contingency Plan
     })
     AddAuraToContainer("raidBuff2", {
@@ -190,7 +191,7 @@ if playerClass == "PRIEST" then
     Trace{id = 401946, template = "HealTrace", color = { 1, 0.7, 0.35} }
     -- Emp Renew
     A{ id = { 425268, 425269, 425270, 425271, 425272, 425273, 425274, 425275, 425276, 425277 }, type = "HELPFUL", isMine = true, assignto = set("bars"), priority = 50, color = { 0, 1, 0}, foreigncolor = {0.1, 0.4, 0.1}, showDuration = true }
-
+    ]]
 
 
     -- Power Word: Fortitude and Prayer of Fortitude
@@ -202,10 +203,11 @@ if playerClass == "PRIEST" then
     A{ id = { 14752, 14818, 14819, 27841, 27681 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 90, isMissing = true,
         isKnownCheck = function(unit)
             local isKnown = IsPlayerSpell(14752)
-            local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
-            return isKnown and isSpiritClass
+            -- local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
+            return isKnown-- and isSpiritClass
         end }
 
+    --[[
     A{ id = 6346, type = "HELPFUL", assignto = set("bar4"), priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Fear Ward
 
     -- Abolish Disease
