@@ -76,7 +76,9 @@ AddAuraToContainer("PersonalDefensive", {
     23335, --Silverwing Flag
 
 
-    1784, 5215, 20580, -- Stealth, Prowl, Shadowmeld
+    1784, 1785, 1786, 1787, -- Stealth
+    5215, 6783, 9913, -- Prowl
+    20580, -- Shadowmeld
 
     5384, -- Feign Death
 })
@@ -163,14 +165,16 @@ if playerClass == "PRIEST" then
         -- 6788, -- Weakened Soul
         552, -- Abolish Disease
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.790, 0.681, 0.090, 0.027 }
+    config.auraContainers.bars.widgetOptions.sampleRect = { 0.739, 0.610, 0.015, 0.022 }
     -- /script Aptechka:ShowBarColorSampler({ 139,7001, 17, 552  })
+    -- /script Aptechka:ShowBarColorSampler({ 139,7001, 17, 552, 16177, 14893  })
 
     AddAuraToContainer("bar4", {
         401877, 1240848, 1240849, -- Prayer of Mending
     })
     ChangeWidgetColorForContainer("bar4",  1, .3, .3)
 
+    --[[
     AddAuraToContainer("raidBuff1", {
         -- 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564, -- Power Word: Fortitude and Prayer of Fortitude
         -- 1277462, -- Contingency Plan
@@ -178,21 +182,14 @@ if playerClass == "PRIEST" then
     AddAuraToContainer("raidBuff2", {
         14752, 14818, 14819, 27841, 27681, -- Prayer of Spirit, Divine Spirit
     })
-
-
-
-    --[[
-    -- Season of Discovery
-    -- Prayer of Mending
-    A{ id = { 401859, 402832, 401882, 401880, 401877, 401863 }, type = "HELPFUL", assignto = set("bar4"), priority = 70, isMine = true, color = { 1, 0, 102/255 }, maxCount = 5, infoType = "COUNT" }
-    -- Penance
-    Trace{id = 402289, template = "HealTrace", color = { 52/255, 172/255, 114/255 } }
-    -- Circle of Healing
-    Trace{id = 401946, template = "HealTrace", color = { 1, 0.7, 0.35} }
-    -- Emp Renew
-    A{ id = { 425268, 425269, 425270, 425271, 425272, 425273, 425274, 425275, 425276, 425277 }, type = "HELPFUL", isMine = true, assignto = set("bars"), priority = 50, color = { 0, 1, 0}, foreigncolor = {0.1, 0.4, 0.1}, showDuration = true }
     ]]
 
+
+    -- Ancestral Fortitude & Inspiration
+    A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+
+    -- Prayer of Mending
+    A{ id = { 401877, 1240848, 1240849 }, type = "HELPFUL", slot = "bar4", priority = 70, isMine = true, color = { 1, 0, 102/255 }, maxCount = 5, infoType = "COUNT" }
 
     -- Power Word: Fortitude and Prayer of Fortitude
     A{ id = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1243) end }
@@ -207,20 +204,20 @@ if playerClass == "PRIEST" then
             return isKnown-- and isSpiritClass
         end }
 
-    --[[
-    A{ id = 6346, type = "HELPFUL", assignto = set("bar4"), priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Fear Ward
+    A{ id = 6346, type = "HELPFUL", slot = "bar4", priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Fear Ward
 
     -- Abolish Disease
-    A{ id = 552, type = "HELPFUL", assignto = set("bars"), priority = 30, color = { 118/255, 69/255, 50/255} , showDuration = true }
+    A{ id = 552, type = "HELPFUL", slot = "bars", priority = 30, color = { 118/255, 69/255, 50/255} , showDuration = true }
     -- Renew
-    A{ id = { 139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315 },   type = "HELPFUL", assignto = set("bars"), priority = 50, color = { 0, 1, 0}, foreigncolor = {0.1, 0.4, 0.1}, showDuration = true }
+    A{ id = { 139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315 },   type = "HELPFUL", slot = "bars", priority = 50, color = { 0, 1, 0}, foreigncolor = {0.1, 0.4, 0.1}, showDuration = true }
     -- Lightwell Renew
-    A{ id = { 7001, 27873, 27874 }, type = "HELPFUL", assignto = set("bars"), priority = 20, color = { 0.5, 0.7, 0}, showDuration = true }
+    A{ id = { 7001, 27873, 27874 }, type = "HELPFUL", slot = "bars", priority = 20, color = { 0.5, 0.7, 0}, showDuration = true }
     -- Power Word: Shield
-    A{ id = { 17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },    type = "HELPFUL", assignto = set("bars"), priority = 90, color = { 1, 0.85, 0}, foreigncolor = {0.4, 0.35, 0.1}, showDuration = true }
+    A{ id = { 17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901 },    type = "HELPFUL", slot = "bars", priority = 90, color = { 1, 0.85, 0}, foreigncolor = {0.4, 0.35, 0.1}, showDuration = true }
     -- Weakened Soul
-    A{ id = 6788, type = "HARMFUL", assignto = set("spell3"), priority = 70, color = { 0.8, 0, 0}, showDuration = true }
+    -- A{ id = 6788, type = "HARMFUL", assignto = set("spell3"), priority = 70, color = { 0.8, 0, 0}, showDuration = true }
 
+    --[[
     -- Prayer of Healing
     Trace{id = { 596, 996, 10960, 10961, 15019, 25316 }, template = "HealTrace", color = { .5, .5, 1} }
     -- Flash Heal
@@ -253,37 +250,33 @@ if playerClass == "DRUID" then
     })
     ChangeWidgetColorForContainer("bar4", 0.2, 1, 0.2)
 
+    --[[
     AddAuraToContainer("raidBuff1", {
         1126, 5232, 5234, 6756, 8907, 9884, 9885, 21849, 21850, -- MotW
     })
     AddAuraToContainer("raidBuff2", {
         467, 782, 1075, 8914, 9756, 9910, -- Thorns
     })
+    ]]
 
-
-    --[[
-    -- Season of Discovery
-    -- Lifebloom
-    A{ id = 408124, type = "HELPFUL", assignto = set("bar4", "bar4text"), priority = 60, infoType = "DURATION", isMine = true, color = { 0.2, 1, 0.2}, foreigncolor =  { 0.1, 0.5, 0.1} }
-    -- Wild Growth
-    A{ id = 408120, type = "HELPFUL", assignto = set("bars"), color = { 0, 0.9, 0.7}, priority = 60, infoType = "DURATION", isMine = true, foreigncolor =  { 0, 0.45, 0.35}}
-    -- Rejuvenation with Enhanced Restoration
-    A{ id = { 417057, 417058, 417059, 417060, 417061, 417062, 417063, 417064, 417065, 417066, 417068 }, name = "EnhancedRejuvenation", type = "HELPFUL", assignto = set("bars"), isMine = true, priority = 90, color = { 1, 0.2, 1}, foreigncolor = { 0.4, 0.1, 0.4 }, showDuration = true }
-    -- Regrowth with Enhanced Restoration
-    A{ id = { 436937, 436938, 436939, 436940, 436942, 436943, 436944, 436945, 436946 }, name = "EnhancedRegrowth", type = "HELPFUL", assignto = set("bars"), isMine = true, priority = 80, color = { 0.4, 1, 0.4}, foreigncolor = { 0.1, 0.4, 0.1 }, showDuration = true }
-
-
+    -- Thorns
+    A{ id = { 467, 782, 1075, 8914, 9756, 9910 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.541, 0.41, 0.23 }, showDuration = true, priority = 89 }
 
     -- Mark of the Wild, Gift of the Wild
     A{ id = { 1126, 5232, 5234, 6756, 8907, 9884, 9885, 21849, 21850 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.2, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1126) end }
 
+    -- Lifebloom
+    A{ id = 408124, type = "HELPFUL", slot = "bar4", priority = 60, infoType = "DURATION", isMine = true, color = { 0.2, 1, 0.2}, foreigncolor =  { 0.1, 0.5, 0.1} }
+    -- Wild Growth
+    A{ id = { 408120, 1238214, 1238215 }, type = "HELPFUL", slot = "bars", color = { 0, 0.9, 0.7}, priority = 60, infoType = "DURATION", isMine = true, foreigncolor =  { 0, 0.45, 0.35}}
     -- Rejuvenation
-    A{ id = { 774, 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 }, type = "HELPFUL", assignto = set("bars"), priority = 90, color = { 1, 0.2, 1}, foreigncolor = { 0.4, 0.1, 0.4 }, showDuration = true }
+    A{ id = { 774, 1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299 }, type = "HELPFUL", slot = "bars", priority = 90, color = { 1, 0.2, 1}, foreigncolor = { 0.4, 0.1, 0.4 }, showDuration = true }
     -- Regrowth
-    A{ id = { 8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 }, type = "HELPFUL", assignto = set("bars"), priority = 80, color = { 0.4, 1, 0.4}, foreigncolor = { 0.1, 0.4, 0.1 }, showDuration = true }
+    A{ id = { 8936, 8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858 }, type = "HELPFUL", slot = "bars", priority = 80, color = { 0.4, 1, 0.4}, foreigncolor = { 0.1, 0.4, 0.1 }, showDuration = true }
     --Abolish Poison
-    A{ id = 2893, type = "HELPFUL", assignto = set("bars"), priority = 30, color = {15/255, 78/255, 60/255} , showDuration = true, isMine = false }
+    A{ id = 2893, type = "HELPFUL", slot = "bars", priority = 30, color = {15/255, 78/255, 60/255} , showDuration = true, isMine = false }
 
+    --[[
     -- Healing Touch
     Trace{id = { 5185, 5186, 5187, 5188, 5189, 6778, 8903, 9758, 9888, 9889, 25297 } , template = "HealTrace", color = { 0.6, 1, 0.6} }
     ]]
@@ -320,14 +313,19 @@ if playerClass == "PALADIN" then
     A{ id = 412019, type = "HELPFUL", assignto = set("bars"), infoType = "DURATION", priority = 86, scale = 0.5, isMine = true, color = { 1 , 0.9, 0} }
     -- Sacred Shield Proc
     A{ id = 412018, type = "HELPFUL", name = "SacredShieldProc", assignto = set("bars"), infoType = "DURATION", priority = 85, scale = 1, isMine = true, color = { 1 , 0.7, 0} }
-
+    ]]
 
 
     -- Forbearance
-    A{ id = 25771, type = "HARMFUL", assignto = set("bars"), showDuration = true, color = { 0.8, 0, 0 } }
+    -- A{ id = 25771, type = "HARMFUL", assignto = set("bars"), showDuration = true, color = { 0.8, 0, 0 } }
     -- Blessing of Freedom
-    -- A{ id = 1044, type = "HELPFUL", assignto = set("bars"), showDuration = true, isMine = true, color = { 1, 0.4, 0.2} }
+    A{ id = 1044, type = "HELPFUL", slot = "bars", showDuration = true, isMine = true, color = { 1, 0.4, 0.2} }
+    -- Oath of Light
+    A{ id = 1328548, type = "HELPFUL", slot = "bar4" }
+    -- Light's Vigil
+    A{ id = { 1310909, 1311593, 1311597 }, type = "HELPFUL", slot = "bars" }
 
+    --[[
     -- Holy Light
     Trace{id = { 635, 639, 647, 1026, 1042, 3472, 10328, 10329, 25292 } , template = "HealTrace", color = { 1, 1, 0.6} }
     -- Flash of Light
@@ -350,15 +348,22 @@ if playerClass == "SHAMAN" then
     AddAuraToContainer("bars", {
         408521, 1239242, 1239243, -- Riptide
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.469, 0.387, 0.047, 0.038 }
+    config.auraContainers.bars.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
     -- /script Aptechka:ShowBarColorSampler({ 61295, 444490  })
+    -- /script Aptechka:ShowBarColorSampler({ 408521, 16177, 14893 })
 
-    AddAuraToContainer("bar4", {
-        408514, -- Earth Shield
-    })
+    -- AddAuraToContainer("bar4", {
+    --     408514, -- Earth Shield
+    -- })
     -- ChangeWidgetColorForContainer("bar4",  0.2, 1, 0.2)
     config.auraContainers.bar4.widgetOptions.sampleRect = { 0.345, 0.087, 0.012, 0.048 }
     -- /script Aptechka:ShowBarColorSampler({ 408514 })
+
+    -- Ancestral Fortitude & Inspiration
+    A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+
+    -- Riptide
+    A{ id = { 408521, 1239242, 1239243 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.4 , 0.4, 1} }
 
     --[[
     -- SoD
@@ -408,6 +413,7 @@ if playerClass == "SHAMAN" then
 end
 
 if playerClass == "MAGE" then
+    --[[
     AddAuraToContainer("raidBuff1", {
         1459, 1460, 1461, 10156, 10157, 23028, -- Arcane Intellect and Brilliance
     })
@@ -415,6 +421,7 @@ if playerClass == "MAGE" then
         604, 8450, 8451, 10173, 10174, -- Dampen Magic
         1008, 8455, 10169, 10170, -- Amplify Magic
     })
+    ]]
 
     --[[
     -- Season of Discovery
@@ -424,21 +431,20 @@ if playerClass == "MAGE" then
     A{ id = 412510, type = "HELPFUL", assignto = set("bars"), priority = 51, color = { 0, 0.9, 0}, foreigncolor = {0.1, 0.4, 0.1}, infoType = "DURATION", }
     -- Temporal Beacon
     A{ id = 400735, type = "HELPFUL", assignto = set("bar4"), extend_below = 30, color = { 1, .3, .3}, infoType = "DURATION", isMine = true}
-
+    ]]
 
 
     -- Arcane Intellect and Brilliance
     A{ id = { 1459, 1460, 1461, 10156, 10157, 23028 }, type = "HELPFUL", assignto = set("raidbuff"), color = { .4 , .4, 1 }, priority = 50, isMissing = true,
         isKnownCheck = function(unit)
             local isKnown = IsPlayerSpell(1459)
-            local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
-            return isKnown and isSpiritClass
+            -- local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
+            return isKnown -- and isSpiritClass
         end }
     -- Dampen Magic
-    A{ id = { 604, 8450, 8451, 10173, 10174 }, type = "HELPFUL", assignto = set("spell3"), color = {52/255, 172/255, 114/255}, priority = 80 }
+    A{ id = { 604, 8450, 8451, 10173, 10174 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 80 }
     -- Amplify Magic
-    A{ id = { 1008, 8455, 10169, 10170 }, type = "HELPFUL", assignto = set("spell3"), color = {1,0.7,0.5}, priority = 80 }
-    ]]
+    A{ id = { 1008, 8455, 10169, 10170 }, type = "HELPFUL", assignto = set("raidbuff"), color = {1,0.7,0.5}, priority = 80 }
 end
 
 if playerClass == "WARRIOR" then
@@ -455,6 +461,7 @@ if playerClass == "WARRIOR" then
 end
 
 if playerClass == "WARLOCK" then
+    --[[
     AddAuraToContainer("raidBuff1", {
         6307, 7804, 7805, 11766, 11767, -- Blood Pact
     })
@@ -465,6 +472,19 @@ if playerClass == "WARLOCK" then
         5697, -- Unending Breath
         132, 2970, 11743, -- Detect Invisibility
     })
+    ]]
+
+   -- Soulstone Resurrection
+    A{ id = { 20707, 20762, 20763, 20764, 20765 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
+
+    -- Blood Pact
+    A{ id = { 6307, 7804, 7805, 11766, 11767 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50 }
+
+    -- Detect Invisibility
+    A{ id = { 132, 2970, 11743 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.53, 0.85, 0.44 }, showDuration = true, priority = 30 }
+
+    -- Unending Breath
+    A{ id = 5697, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, .74 , .70 }, showDuration = true, priority = 20 }
 end
 
 -------------------------

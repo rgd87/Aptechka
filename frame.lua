@@ -3671,7 +3671,8 @@ AptechkaDefaultConfig.GridSkin = function(self)
     buffs:AddAuraGroup("bars", "HELPFUL|PLAYER", {
         maxFrameCount = 4,
         candidateFilters = {
-            includeSpellIDs = config.auraContainers["bars"].includeSpellIDs
+            -- includeSpellIDs = config.auraContainers["bars"].includeSpellIDs
+            includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bars")
         },
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "bars"
@@ -3697,7 +3698,8 @@ AptechkaDefaultConfig.GridSkin = function(self)
 
     buffs:AddAuraSlot("bar4", "HELPFUL|PLAYER", {
         candidateFilters = {
-            includeSpellIDs = config.auraContainers["bar4"].includeSpellIDs
+            -- includeSpellIDs = config.auraContainers["bar4"].includeSpellIDs
+            includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bar4")
         },
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "bar4"
