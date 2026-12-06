@@ -12,6 +12,7 @@ local rootFrame
 local FORM_CACHE = {}
 local formConstructors = {
     auras = {},
+    secure_auras = {},
     traces = {},
     templates = {},
 }
@@ -140,6 +141,8 @@ function ns.CreateNewTimerForm(self)
         local opts
         if category == "auras" then
             opts = { assignto = Aptechka.util.set("spell1"), infoType = "DURATION", isMine = true }
+        elseif category == "secure_auras" then
+            opts = { slot = "bars" }
         elseif category == "traces" then
             opts = { assignto = Aptechka.util.set("spell1"), fade = 0.7 }
         elseif category == "templates" then
@@ -159,6 +162,16 @@ function ns.CreateNewTimerForm(self)
     Form:AddChild(newaura)
     Form.controls.newaura = newaura
 
+    local newsecureaura = AceGUI:Create("Button")
+    newsecureaura:SetText(L"New Secure Aura")
+    newsecureaura:SetFullWidth(true)
+    newsecureaura:SetCallback("OnClick", function(self, event)
+        self.parent:ShowNewTimer("secure_auras")
+    end)
+    Form:AddChild(newsecureaura)
+    Form.controls.newsecureaura = newsecureaura
+
+    --[==[
     local newtrace = AceGUI:Create("Button")
     newtrace:SetText(L"New Trace")
     newtrace:SetFullWidth(true)
@@ -176,6 +189,7 @@ function ns.CreateNewTimerForm(self)
     end)
     Form:AddChild(newtemplate)
     Form.controls.newtemplate = newtemplate
+    ]==]
 
 
     return Form
@@ -314,6 +328,7 @@ local function form_save(form)
 
             -- Regenerate spells with new template
             Aptechka:GenerateMergedConfig()
+            Aptechka:UpdateAuraContainersSpells()
 
             rootFrame.tree:UpdateSpellTree()
             rootFrame.tree:SelectByPath(class, templateName)
@@ -371,6 +386,9 @@ local function form_save(form)
             if not next(delta) then delta = nil end
             AptechkaConfigCustom[class][category][spellID] = delta
 
+            Aptechka:GenerateWhitelists()
+            Aptechka:UpdateAuraContainersSpells()
+
             rootFrame.tree:UpdateSpellTree()
             rootFrame.tree:SelectByPath(class, category, spellID)
         end
@@ -415,6 +433,7 @@ local function form_delete(form)
 
             -- Regenerate spells with new template
             Aptechka:GenerateMergedConfig()
+            Aptechka:UpdateAuraContainersSpells()
 
             rootFrame.tree:UpdateSpellTree()
             rootFrame.tree:SelectByPath(class, templateName)
@@ -427,7 +446,10 @@ local function form_delete(form)
             end)
 
             AptechkaConfigCustom[class][category][spellID] = nil
-            AptechkaConfigMerged[category][spellID] = AptechkaDefaultConfig[class][category][spellID]
+
+            Aptechka:GenerateMergedConfig()
+            -- Aptechka:GenerateWhitelists()
+            Aptechka:UpdateAuraContainersSpells()
 
             rootFrame.tree:UpdateSpellTree()
             rootFrame.tree:SelectByPath(class, category, spellID)
@@ -533,6 +555,19 @@ local function form_assignto(form)
     form.controls.assignto = assignto
     form:AddChild(assignto)
     return assignto
+end
+
+local function form_auraslot(form)
+    local slot = AceGUI:Create("Dropdown")
+    slot:SetLabel(L"Aura Slot")
+    -- slot:SetMultiselect(true)
+    slot:SetRelativeWidth(0.50)
+    slot:SetCallback("OnValueChanged", function(self, event, slot)
+        self.parent.opts["slot"] = slot
+    end)
+    form.controls.slot = slot
+    form:AddChild(slot)
+    return slot
 end
 
 local function form_color(form)
@@ -692,10 +727,21 @@ end
 
 local function Form_FillAssignments(controls, opts)
     local widgetSelection = opts.assignto or {}
-    controls.assignto:SetList(Aptechka:GetWidgetList())
+    -- controls.assignto:SetList(Aptechka:GetWidgetList())
+    controls.assignto:SetList({ raidbuff = "RaidBuff" })
     for slot, enabled in pairs(widgetSelection) do
         controls.assignto:SetItemValue(slot, enabled)
     end
+end
+
+local function Form_FillAuraSlots(controls, opts)
+    -- controls.assignto:SetList(Aptechka:GetWidgetList())
+    controls.slot:SetList({
+        bar4 = "Top Bar",
+        bars = "Main Bars",
+        Protective = "Protective",
+    })
+    controls.slot:SetValue(opts.slot)
 end
 
 local function Form_FillClones(controls, opts)
@@ -731,6 +777,56 @@ local function Form_Refill(form)
     form:Fill(form.class, form.category, form.id, form.opts, form.isNew)
 end
 
+
+local function SecureAuraForm_Fill(Form, class, category, id, opts, isEmptyForm)
+    Form.opts = opts
+    Form.class = class
+    Form.category = category
+    Form.id = id
+    Form.isNew = isEmptyForm
+    local controls = Form.controls
+
+    controls.spellID:SetText(id or "")
+    controls.spellID:SetDisabled(not isEmptyForm)
+    controls.disabled:SetValue(opts.disabled)
+    controls.disabled:SetDisabled(isEmptyForm)
+
+    controls.name:SetText(opts.name or "")
+    controls.name:SetDisabled(true)
+
+    Form_FillAuraSlots(controls, opts)
+
+    if id and not AptechkaDefaultConfig[class][category][id] then
+        controls.delete:SetDisabled(false)
+        controls.delete:SetText(L"Delete")
+    elseif AptechkaConfigCustom[class] and  AptechkaConfigCustom[class][category] and AptechkaConfigCustom[class][category][id] then
+        controls.delete:SetDisabled(false)
+        controls.delete:SetText(L"Restore")
+    else
+        controls.delete:SetDisabled(true)
+        controls.delete:SetText(L"Restore")
+    end
+
+    Form_FillClones(controls, opts)
+end
+
+local function SecureAuraForm_Create(self)
+    local Form = InitForm()
+
+    Form.Fill = SecureAuraForm_Fill
+    Form.Refill = Form_Refill
+
+    form_save(Form)
+    form_delete(Form)
+    form_spellID(Form)
+    form_name(Form)
+    form_disabled(Form)
+    form_auraslot(Form)
+    form_clones(Form)
+
+    return Form
+end
+
 local function AuraForm_Fill(Form, class, category, id, opts, isEmptyForm)
     Form.opts = opts
     Form.class = class
@@ -748,18 +844,18 @@ local function AuraForm_Fill(Form, class, category, id, opts, isEmptyForm)
     controls.name:SetText(opts.name or "")
     controls.name:SetDisabled(false)
     controls.priority:SetText(opts.priority)
-    controls.extend_below:SetText(opts.extend_below)
+    -- controls.extend_below:SetText(opts.extend_below)
     controls.isMine:SetValue(opts.isMine)
     controls.isMissing:SetValue(opts.isMissing)
     controls.showDuration:SetValue(opts.infoType == "DURATION")
-    controls.showCount:SetValue(opts.infoType == "COUNT")
-    controls.maxCount:SetText(opts.maxCount)
-    controls.showText:SetValue(opts.infoType == "STATIC")
-    controls.text:SetText(opts.text)
-    controls.scale:SetValue(opts.scale or 1)
-    controls.refreshTime:SetText(opts.refreshTime)
+    -- controls.showCount:SetValue(opts.infoType == "COUNT")
+    -- controls.maxCount:SetText(opts.maxCount)
+    -- controls.showText:SetValue(opts.infoType == "STATIC")
+    -- controls.text:SetText(opts.text)
+    -- controls.scale:SetValue(opts.scale or 1)
+    -- controls.refreshTime:SetText(opts.refreshTime)
 
-    Form_FillTemplate(controls, opts)
+    -- Form_FillTemplate(controls, opts)
 
     Form_FillClones(controls, opts)
 
@@ -768,8 +864,8 @@ local function AuraForm_Fill(Form, class, category, id, opts, isEmptyForm)
     controls.fcr:SetValue(not not opts.foreigncolor)
     controls.foreigncolor:SetColor(fillAlpha(opts.foreigncolor or {1,1,1,0} ))
 
-    controls.rcr:SetValue(not not opts.refreshColor)
-    controls.refreshColor:SetColor(fillAlpha(opts.refreshColor or {1,1,1,0} ))
+    -- controls.rcr:SetValue(not not opts.refreshColor)
+    -- controls.refreshColor:SetColor(fillAlpha(opts.refreshColor or {1,1,1,0} ))
 
     if id and not AptechkaDefaultConfig[class][category][id] then
         controls.delete:SetDisabled(false)
@@ -783,12 +879,12 @@ local function AuraForm_Fill(Form, class, category, id, opts, isEmptyForm)
     end
 
     controls.showDuration:SetDisabled(false)
-    controls.showCount:SetDisabled(false)
-    controls.maxCount:SetDisabled(false)
+    -- controls.showCount:SetDisabled(false)
+    -- controls.maxCount:SetDisabled(false)
     -- controls.scale:SetDisabled(false)
     controls.isMine:SetDisabled(false)
-    controls.extend_below:SetDisabled(false)
-    controls.refreshTime:SetDisabled(false)
+    -- controls.extend_below:SetDisabled(false)
+    -- controls.refreshTime:SetDisabled(false)
     controls.isMissing:SetDisabled(false)
 end
 
@@ -803,7 +899,7 @@ local function AuraForm_Create(self)
     form_spellID(Form)
     form_name(Form)
     form_disabled(Form)
-    form_template(Form)
+    -- form_template(Form)
     form_prio(Form)
     form_assignto(Form)
     form_color(Form)
@@ -844,6 +940,8 @@ local function AuraForm_Create(self)
     AddTooltip(isMissing, "Show indicator if aura is missing")
 
     form_showDuration(Form)
+
+    --[==[
 
     local extend_below = AceGUI:Create("EditBox")
     extend_below:SetLabel("Extend Below")
@@ -938,6 +1036,9 @@ local function AuraForm_Create(self)
     Form:AddChild(text)
 
     form_scale(Form)
+
+    ]==]
+
     form_clones(Form)
 
     return Form
@@ -1067,6 +1168,10 @@ formConstructors.auras.Create = function(self)
     local form = AuraForm_Create()
     return form
 end
+formConstructors.secure_auras.Create = function(self)
+    local form = SecureAuraForm_Create()
+    return form
+end
 formConstructors.traces.Create = function()
     local form = TraceForm_Create()
     return form
@@ -1182,10 +1287,10 @@ function ns.CreateSpellList(name, parent )
         end
 
         local class, category, spellID = unpack(path)
-        if class == "TEMPLATES" then
-            spellID = category
-            category = "templates"
-        end
+        -- if class == "TEMPLATES" then
+        --     spellID = category
+        --     category = "templates"
+        -- end
         if not spellID or not category then
             Frame.rpane:Clear()
             if not NewTimerForm then
@@ -1194,17 +1299,17 @@ function ns.CreateSpellList(name, parent )
             NewTimerForm.class = class
             Frame.rpane:AddChild(NewTimerForm)
             if class == "GLOBAL" then
-                NewTimerForm.controls.newtrace:SetDisabled(true)
+                -- NewTimerForm.controls.newtrace:SetDisabled(true)
                 NewTimerForm.controls.newaura:SetDisabled(false)
-                NewTimerForm.controls.newtemplate:SetDisabled(true)
-            elseif class == "TEMPLATES" then
-                NewTimerForm.controls.newtrace:SetDisabled(true)
-                NewTimerForm.controls.newaura:SetDisabled(true)
-                NewTimerForm.controls.newtemplate:SetDisabled(false)
+                -- NewTimerForm.controls.newtemplate:SetDisabled(true)
+            -- elseif class == "TEMPLATES" then
+            --     NewTimerForm.controls.newtrace:SetDisabled(true)
+            --     NewTimerForm.controls.newaura:SetDisabled(true)
+            --     NewTimerForm.controls.newtemplate:SetDisabled(false)
             else
-                NewTimerForm.controls.newtrace:SetDisabled(false)
+                -- NewTimerForm.controls.newtrace:SetDisabled(false)
                 NewTimerForm.controls.newaura:SetDisabled(false)
-                NewTimerForm.controls.newtemplate:SetDisabled(true)
+                -- NewTimerForm.controls.newtemplate:SetDisabled(true)
             end
 
             return
@@ -1255,12 +1360,14 @@ function ns.CreateSpellList(name, parent )
         local classCoords = CLASS_ICON_TCOORDS[class]
 
         local t = {
+            --[==[
             {
                 value = "TEMPLATES",
                 text = "Templates",
                 icon = "Interface\\Icons\\spell_holy_sealofwisdom",
                 children = ns:GenerateCategoryTree("TEMPLATES", "auras"),
             },
+            ]==]
             {
                 value = "GLOBAL",
                 text = "Global",
@@ -1287,11 +1394,19 @@ function ns.CreateSpellList(name, parent )
                         children = ns:GenerateCategoryTree(class,"auras")
                     },
                     {
+                        value = "secure_auras",
+                        text = "Secure Auras",
+                        icon = "Interface\\Icons\\spell_nature_astralrecal",
+                        children = ns:GenerateCategoryTree(class,"secure_auras")
+                    },
+                    --[==[
+                    {
                         value = "traces",
                         text = "Traces",
                         icon = "Interface\\Icons\\spell_nature_astralrecal",
                         children = ns:GenerateCategoryTree(class,"traces")
                     },
+                    ]==]
                 }
             },
         }
@@ -1306,7 +1421,7 @@ function ns.CreateSpellList(name, parent )
 
 
 
-    local categories = {"auras", "traces"}
+    local categories = {"auras", "secure_auras", "traces"}
     for i,group in ipairs(t) do -- expand all groups
         if group.value ~= "GLOBAL" then
             treegroup.localstatus.groups[group.value] = true

@@ -1,8 +1,9 @@
 local _, helpers = ...
 local _, playerClass = UnitClass("player")
 local isHealer = (playerClass == "PRIEST" or playerClass == "PALADIN" or playerClass == "SHAMAN" or playerClass == "DRUID" or playerClass == "MONK")
-local A = helpers.AddAura
-local AG = helpers.AddAuraGlobal
+local A = helpers.AddSecureAura
+local Raidbuff = helpers.AddAura
+-- local AG = helpers.AddAuraGlobal
 local DT = helpers.AddDispellType
 local D = helpers.AddDebuff
 local Trace = helpers.AddTrace
@@ -32,9 +33,14 @@ AddAuraToContainer("BigDefensive", {
 
 
 AddAuraToContainer("PersonalDefensive", {
+    -- 139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315,-- Renew
+
     -- GLOBAL
     1289723, -- Welcoming Campfire
     1229739, -- Welcoming Campfire
+
+    20578, -- Cannibalize
+    -- 1277324, -- Dark Sacrifice
 
     -- WARLOCK
     6229, 11739, 11740, 28610, -- Shadow Ward
@@ -186,25 +192,26 @@ if playerClass == "PRIEST" then
 
 
     -- Ancestral Fortitude & Inspiration
-    A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+    A{ id = { 14893, 15357, 15359,    16177, 16236, 16237 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
 
     -- Prayer of Mending
     A{ id = { 401877, 1240848, 1240849 }, type = "HELPFUL", slot = "bar4", priority = 70, isMine = true, color = { 1, 0, 102/255 }, maxCount = 5, infoType = "COUNT" }
 
     -- Power Word: Fortitude and Prayer of Fortitude
-    A{ id = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1243) end }
+    Raidbuff{ id = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1243) end }
     -- Prayer of Shadow Protection
     -- A{ id = { 976, 10957, 10958, 27683 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 151/255, 86/255, 168/255 }, priority = 80, isMissing = true, isKnownCheck = function() return IsPlayerSpell(976) end }
 
     -- Prayer of Spirit, Divine Spirit
-    A{ id = { 14752, 14818, 14819, 27841, 27681 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 90, isMissing = true,
+    Raidbuff{ id = { 14752, 14818, 14819, 27841, 27681 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 90, isMissing = true,
         isKnownCheck = function(unit)
             local isKnown = IsPlayerSpell(14752)
             -- local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
             return isKnown-- and isSpiritClass
         end }
 
-    A{ id = 6346, type = "HELPFUL", slot = "bar4", priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Fear Ward
+    A{ id = 6346, type = "HELPFUL", slot = "Protective", priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Fear Ward
+    A{ id = 1277462, type = "HELPFUL", slot = "Protective", priority = 30, color = { 1, 0.7, 0} , showDuration = true } -- Contingency Plan
 
     -- Abolish Disease
     A{ id = 552, type = "HELPFUL", slot = "bars", priority = 30, color = { 118/255, 69/255, 50/255} , showDuration = true }
@@ -260,10 +267,10 @@ if playerClass == "DRUID" then
     ]]
 
     -- Thorns
-    A{ id = { 467, 782, 1075, 8914, 9756, 9910 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.541, 0.41, 0.23 }, showDuration = true, priority = 89 }
+    Raidbuff{ id = { 467, 782, 1075, 8914, 9756, 9910 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.541, 0.41, 0.23 }, showDuration = true, priority = 89 }
 
     -- Mark of the Wild, Gift of the Wild
-    A{ id = { 1126, 5232, 5234, 6756, 8907, 9884, 9885, 21849, 21850 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.2, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1126) end }
+    Raidbuff{ id = { 1126, 5232, 5234, 6756, 8907, 9884, 9885, 21849, 21850 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.2, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1126) end }
 
     -- Lifebloom
     A{ id = 408124, type = "HELPFUL", slot = "bar4", priority = 60, infoType = "DURATION", isMine = true, color = { 0.2, 1, 0.2}, foreigncolor =  { 0.1, 0.5, 0.1} }
@@ -435,16 +442,16 @@ if playerClass == "MAGE" then
 
 
     -- Arcane Intellect and Brilliance
-    A{ id = { 1459, 1460, 1461, 10156, 10157, 23028 }, type = "HELPFUL", assignto = set("raidbuff"), color = { .4 , .4, 1 }, priority = 50, isMissing = true,
+    Raidbuff{ id = { 1459, 1460, 1461, 10156, 10157, 23028 }, type = "HELPFUL", assignto = set("raidbuff"), color = { .4 , .4, 1 }, priority = 50, isMissing = true,
         isKnownCheck = function(unit)
             local isKnown = IsPlayerSpell(1459)
             -- local isSpiritClass = manaClasses[select(2,UnitClass(unit))]
             return isKnown -- and isSpiritClass
         end }
     -- Dampen Magic
-    A{ id = { 604, 8450, 8451, 10173, 10174 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 80 }
+    Raidbuff{ id = { 604, 8450, 8451, 10173, 10174 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 80 }
     -- Amplify Magic
-    A{ id = { 1008, 8455, 10169, 10170 }, type = "HELPFUL", assignto = set("raidbuff"), color = {1,0.7,0.5}, priority = 80 }
+    Raidbuff{ id = { 1008, 8455, 10169, 10170 }, type = "HELPFUL", assignto = set("raidbuff"), color = {1,0.7,0.5}, priority = 80 }
 end
 
 if playerClass == "WARRIOR" then
@@ -475,16 +482,16 @@ if playerClass == "WARLOCK" then
     ]]
 
    -- Soulstone Resurrection
-    A{ id = { 20707, 20762, 20763, 20764, 20765 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
+   Raidbuff{ id = { 20707, 20762, 20763, 20764, 20765 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
 
     -- Blood Pact
-    A{ id = { 6307, 7804, 7805, 11766, 11767 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50 }
+    Raidbuff{ id = { 6307, 7804, 7805, 11766, 11767 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50 }
 
     -- Detect Invisibility
-    A{ id = { 132, 2970, 11743 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.53, 0.85, 0.44 }, showDuration = true, priority = 30 }
+    Raidbuff{ id = { 132, 2970, 11743 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.53, 0.85, 0.44 }, showDuration = true, priority = 30 }
 
     -- Unending Breath
-    A{ id = 5697, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, .74 , .70 }, showDuration = true, priority = 20 }
+    Raidbuff{ id = 5697, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, .74 , .70 }, showDuration = true, priority = 20 }
 end
 
 -------------------------

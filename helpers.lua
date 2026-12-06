@@ -6,8 +6,8 @@ AptechkaDefaultConfig = {}
 local config = AptechkaDefaultConfig
 AptechkaUserConfig = AptechkaDefaultConfig
 local _, playerClass = UnitClass("player")
-config["GLOBAL"] = { auras = {}, traces = {}, }
-config[playerClass] = { auras = {}, traces = {}, }
+config["GLOBAL"] = { auras = {}, secure_auras = {}, traces = {}, }
+config[playerClass] = { auras = {}, secure_auras = {}, traces = {}, }
 
 
 local isClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
@@ -216,6 +216,13 @@ local function PrepareAuraOpts(data)
     end
 
     return data
+end
+
+function helpers.AddSecureAura(opts)
+    local data = PrepareAuraOpts(opts)
+    if data then
+        config[playerClass].secure_auras[data.id] = data
+    end
 end
 
 function helpers.AddAura(opts)

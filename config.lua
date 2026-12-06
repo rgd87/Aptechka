@@ -1,8 +1,9 @@
 local _, helpers = ...
 local _, playerClass = UnitClass("player")
 local isHealer = (playerClass == "PRIEST" or playerClass == "PALADIN" or playerClass == "SHAMAN" or playerClass == "DRUID" or playerClass == "MONK")
-local A = helpers.AddAura
-local AG = helpers.AddAuraGlobal
+local A = helpers.AddSecureAura
+local Raidbuff = helpers.AddAura
+local AG = function() end --helpers.AddAuraGlobal
 local DispelTypes = helpers.DispelTypes
 local D = helpers.AddDebuff
 local Trace = helpers.AddTrace
@@ -172,6 +173,10 @@ config.auraContainers = {
         widgetOptions = { width = 12, height = 18 },
         includeSpellIDs = {}
     },
+    Protective = {
+        widgetOptions = { width = 11, height = 11 },
+        includeSpellIDs = {}
+    },
     BigDefensive = {
         widgetOptions = { width = 24, height = 24 },
         includeSpellIDs = {}
@@ -306,6 +311,7 @@ AddAuraToContainer("PersonalDefensive", {
     186265, -- Aspect of the Turtle
     -- 472708, -- Hunter's Avoidance
     264735, -- Survival of the Fittest
+    136, -- Mend Pet
 
 
     -- MONK
@@ -627,7 +633,7 @@ if playerClass == "PRIEST" then
     -- })
 
     -- Power Word: Fortitude
-    A{ id = 21562, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(21562) end}
+    Raidbuff{ id = 21562, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(21562) end}
 
     --Renew
     A{ id = 139,   type = "HELPFUL", slot = "bars", refreshTime = 15*0.3, priority = 50, color = { 0, 1, 0}, infoType = "DURATION", isMine = true, pandemicTime = 4.5 }
@@ -736,7 +742,7 @@ if playerClass == "WARLOCK" then
         20707, --Soulstone Resurrection
     })
 
-    A{ id = 20707, type = "HELPFUL", assignto = set("raidbuff"), color = { 180/255, 0, 1 }, priority = 81 } --Soulstone Resurrection
+    Raidbuff{ id = 20707, type = "HELPFUL", assignto = set("raidbuff"), color = { 180/255, 0, 1 }, priority = 81 } --Soulstone Resurrection
     config.DispelBitmasks = {
         DispelTypes("Magic"),
         DispelTypes(),
@@ -881,7 +887,7 @@ if playerClass == "SHAMAN" then
     }
 end
 if playerClass == "HUNTER" then
-    A{ id = 136, template = "SurvivalCD" } -- Mend Pet
+    -- A{ id = 136, template = "SurvivalCD" } -- Mend Pet
 end
 if playerClass == "DRUID" then
 
@@ -911,7 +917,7 @@ if playerClass == "DRUID" then
 
     config.auraContainers["raidBuff1"].widgetOptions.color = {235/255 , 145/255, 199/255}
 
-    A{ id = 1126,  type = "HELPFUL", assignto = set("raidbuff"), color = { 235/255 , 145/255, 199/255}, isMissing = true } --Mark of the Wild
+    Raidbuff{ id = 1126,  type = "HELPFUL", assignto = set("raidbuff"), color = { 235/255 , 145/255, 199/255}, isMissing = true } --Mark of the Wild
 
     -- A{ id = 327037,  type = "HELPFUL", assignto = set("bars"), infoType = "DURATION", isMine = true, color = { 0.4 , 0.4, 1} } -- Kindred Protection
     -- A{ id = 327071,  type = "HELPFUL", assignto = set("bars"), infoType = "DURATION", isMine = true, color = { 0.4 , 0.4, 1} } -- Kindred Focus
@@ -992,7 +998,7 @@ if playerClass == "EVOKER" then
     config.auraContainers["raidBuff1"].widgetOptions.color = {1, 0.6, 0}
 
     -- Blessing of the Bronze
-    A{ id = { 381748, 381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.6, 0}, priority = 50, isMissing = true }
+    Raidbuff{ id = { 381748, 381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.6, 0}, priority = 50, isMissing = true }
 
     -- Lifebind talent
     A{ id = 373267, type = "HELPFUL", slot = "bars", scale = 0.8, color = { 1, 0, 0.4}, priority = 30, infoType = "DURATION", isMine = true }
@@ -1045,7 +1051,7 @@ if playerClass == "WARRIOR" then
     --     6673, -- Battle Shout
     -- })
     -- Battle Shout
-    A{ id = 6673,  type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(6673) end}
+    Raidbuff{ id = 6673,  type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(6673) end}
 end
 if playerClass == "MAGE" then
     -- AddAuraToContainer("raidBuff1", {
@@ -1055,7 +1061,7 @@ if playerClass == "MAGE" then
     -- Focus Magic
     A{ id = 321358,  type = "HELPFUL", slot = "bars", color = { 206/255, 4/256, 56/256 }, priority = 50, isMine = true}
 
-    A{ id = 1459,  type = "HELPFUL", assignto = set("raidbuff"), color = { .4 , .4, 1}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1459) end} --Arcane Intellect
+    Raidbuff{ id = 1459,  type = "HELPFUL", assignto = set("raidbuff"), color = { .4 , .4, 1}, priority = 50, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1459) end} --Arcane Intellect
     -- A{ id = 61316, type = "HELPFUL", assignto = set("spell2"), color = { .4 , .4, 1}, priority = 50 } --Dalaran Intellect
     -- A{ id = 54648, type = "HELPFUL", assignto = set("spell2"), color = { 180/255, 0, 1 }, priority = 60, isMine = true } --Focus Magic
 

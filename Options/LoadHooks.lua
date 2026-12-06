@@ -94,15 +94,17 @@ function f.Open()
                 value = statusOptName,
                 text = statusName,
             },
+            ]]
             {
                 value = "SPELLLIST",
                 text = spellListName,
             },
-            ]]
+            --[[
             {
                 value = "BLACKLIST",
                 text = blacklistName,
             },
+            ]]
         })
 
         local CustomPanels = {

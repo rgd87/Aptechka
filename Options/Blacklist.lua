@@ -301,5 +301,5 @@ function ns.MakeBlacklist()
         end
     end)
 
-    return nil, L"Blacklist".."|TInterface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon:0:0:0:-1|t", panel
+    return nil, L"Blacklist", panel
 end

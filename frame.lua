@@ -3670,10 +3670,6 @@ AptechkaDefaultConfig.GridSkin = function(self)
     auraGroupOpts = config.auraContainers["bars"]
     buffs:AddAuraGroup("bars", "HELPFUL|PLAYER", {
         maxFrameCount = 4,
-        candidateFilters = {
-            -- includeSpellIDs = config.auraContainers["bars"].includeSpellIDs
-            includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bars")
-        },
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "bars"
             CreateAuraButtonIconBar(button, config.auraContainers["bars"].widgetOptions)
@@ -3685,6 +3681,10 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:AddPandemicRegion(button.pandemic)
         end,
     });
+    buffs:SetAuraGroupCandidateFilters("bars", {
+        -- includeSpellIDs = config.auraContainers["bars"].includeSpellIDs
+        includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bars")
+    })
     buffs:SetAuraGroupSortMethod("bars", AuraContainerSortMethod.AuraInstanceIDOnly, 0)
     buffs:SetFlowLayoutAnchorPoint("BOTTOMRIGHT")
     buffs:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Vertical)
@@ -3697,10 +3697,6 @@ AptechkaDefaultConfig.GridSkin = function(self)
 
 
     buffs:AddAuraSlot("bar4", "HELPFUL|PLAYER", {
-        candidateFilters = {
-            -- includeSpellIDs = config.auraContainers["bar4"].includeSpellIDs
-            includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bar4")
-        },
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "bar4"
             CreateAuraButtonIconBar(button, config.auraContainers["bar4"].widgetOptions, true)
@@ -3718,6 +3714,10 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, pixelperfect(2))
         end,
     });
+    buffs:SetAuraSlotCandidateFilters("bar4", {
+        -- includeSpellIDs = config.auraContainers["bar4"].includeSpellIDs
+        includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bar4")
+    })
 
     -- In theory the filter here should be HELPFUL|BIG_DEFENSIVE but blizzard's filters are buggy and unfilled on Forever.
     -- So manual whitelist it is
@@ -3736,7 +3736,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetDurationBar(button.bar)
             button:SetApplicationCount(button.count)
 
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5, -6)
+            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5, -9)
         end,
     });
 
@@ -3753,9 +3753,28 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetDurationBar(button.bar)
             button:SetApplicationCount(button.count)
 
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5-pixelperfect(13), -6)
+            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5-pixelperfect(13), -9)
         end,
     });
+
+    buffs:AddAuraSlot("Protective", "HELPFUL|PLAYER", {
+        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
+            button.slotName = "PersonalDefensive"
+            CreateAuraButtonBarIcon(button, config.auraContainers["Protective"].widgetOptions)
+            -- button:SetHideTooltipInCombat(true)
+
+            button:SetIcon(button.icon)
+            button:SetDurationBar(button.bar)
+            button:SetApplicationCount(button.count)
+
+            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 2, 2)
+        end,
+    });
+    buffs:SetAuraSlotCandidateFilters("Protective", {
+        -- includeSpellIDs = config.auraContainers["Protective"].includeSpellIDs
+        includeSpellIDs = Aptechka:GetSpellsForAuraSlot("Protective")
+        -- excludeSpellIDs = config.auraContainers["BigDefensive"].includeSpellIDs
+    })
 
     buffs:AddAuraSlot("BigDefensive", "HELPFUL", {
         candidateFilters = {
@@ -3790,6 +3809,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
         end,
     });
 
+    --[==[
     if Aptechka.db.global.showRaidBuffs then
     local raidBuffFilter = UnitAffectingCombat("player") and "HELPFUL|RAID_IN_COMBAT" or "HELPFUL"
     buffs:AddAuraSlot("raidBuff1", raidBuffFilter, {
@@ -3837,6 +3857,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
         end,
     });
     end
+    ]==]
 
 
 

@@ -658,8 +658,10 @@ function Aptechka:GenerateMergedConfig()
 
     -- Merge GLOBAL anc CLASS into one
     config.auras = config.GLOBAL.auras
+    config.secure_auras = config.GLOBAL.secure_auras
     -- config.traces = config.GLOBAL.traces
     Aptechka.util.MergeTable(config.auras, config[class].auras)
+    Aptechka.util.MergeTable(config.secure_auras, config[class].secure_auras)
     -- Aptechka.util.MergeTable(config.traces, config[class].traces)
     config.GLOBAL = nil
     config[class] = nil
@@ -673,6 +675,7 @@ function Aptechka:GenerateMergedConfig()
     config.DebuffTypes = config.DebuffTypes or {}
     config.DebuffDisplay = config.DebuffDisplay or {}
     config.auras = config.auras or {}
+    config.secure_auras = config.secure_auras or {}
     config.traces = config.traces or {}
     auras = config.auras
     traceheals = config.traces
@@ -680,7 +683,7 @@ function Aptechka:GenerateMergedConfig()
     -- filling up ranks for auras
     local cloneIDs = {}
     -- local rankCategories = { "auras", "traces" }
-    local rankCategories = { "auras" }
+    local rankCategories = { "auras", "secure_auras" }
     local tempTable = {}
     for _, category in ipairs(rankCategories) do
         table_wipe(tempTable)
@@ -768,7 +771,7 @@ end
 function Aptechka:GenerateWhitelists()
     local whitelists = {}
     -- Regenerate spell lists for aura containers
-    for spellID, opts in pairs(config.auras) do
+    for spellID, opts in pairs(config.secure_auras) do
         local slot = opts.slot
         if slot then
             local list = whitelists[slot]
@@ -1827,6 +1830,9 @@ end
 function Aptechka:CheckShouldAurasBeSecret()
     local wasAurasSecret = isAurasSecret
     isAurasSecret = C_Secrets.ShouldAurasBeSecret() or UnitAffectingCombat("player")
+    if not showRaidBuffs then
+        isAurasSecret = true
+    end
     if wasAurasSecret ~= isAurasSecret then
         if isAurasSecret then
             self:UnregisterEvent("UNIT_AURA")
@@ -1836,6 +1842,28 @@ function Aptechka:CheckShouldAurasBeSecret()
             Aptechka:ForEachFrame(Aptechka.FrameScanAuras)
         end
         wasAurasSecret = isAurasSecret
+    end
+end
+
+
+function Aptechka:UpdateAuraContainersSpells()
+    if isAurasSecret then
+        self.shouldUpdateAuraContainers = true
+        return
+    else
+        self.shouldUpdateAuraContainers = nil
+        -- print("Updating containers")
+        Aptechka:ForEachFrame(function(frame, unit)
+            frame.BuffContainer:SetAuraGroupCandidateFilters("bars", {
+                includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bars")
+            })
+            frame.BuffContainer:SetAuraSlotCandidateFilters("bar4", {
+                includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bar4")
+            })
+            frame.BuffContainer:SetAuraSlotCandidateFilters("Protective", {
+                includeSpellIDs = Aptechka:GetSpellsForAuraSlot("Protective")
+            })
+        end)
     end
 end
 
@@ -1860,6 +1888,10 @@ function Aptechka.PLAYER_REGEN_ENABLED(self,event)
             frame.BuffContainer:SetAuraSlotFilterString("raidBuff2", "HELPFUL") --|RAID
         end)
         ]=]
+    end
+
+    if self.shouldUpdateAuraContainers then
+        self:UpdateAuraContainersSpells()
     end
 
     if self.shouldReconfAFterCombat then
