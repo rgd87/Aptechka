@@ -1842,7 +1842,6 @@ function Aptechka:CheckShouldAurasBeSecret()
             self:RegisterEvent("UNIT_AURA")
             Aptechka:ForEachFrame(Aptechka.FrameScanAuras)
         end
-        wasAurasSecret = isAurasSecret
     end
 end
 

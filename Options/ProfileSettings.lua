@@ -502,12 +502,15 @@ function ns.MakeProfileSettings()
                             ["HORIZONTAL"] = L"Horizontal",
                             ["VERTICAL"] = L"Vertical",
                         },
+                        confirm = true,
+                        confirmText = L"This requires UI reloading.\nAlso it is strongly recommended to use the same orientation across all profiles.",
                         -- values = MakeValuesForKeys(Aptechka.FrameTextures),
                         get = function(info) return Aptechka.db.profile.healthOrientation end,
                         set = function( info, v )
                             Aptechka.db.profile.healthOrientation = v
-                            Aptechka:ReconfigureUnprotected()
-                            Aptechka:PrintReloadUIWarning()
+                            ReloadUI()
+                            -- Aptechka:ReconfigureUnprotected()
+                            -- Aptechka:PrintReloadUIWarning()
                             --[[
                             local popts = Aptechka.util.MakeTables(Aptechka.db.profile, "widgetConfig", "debuffIcons")
                             if v == "HORIZONTAL" then

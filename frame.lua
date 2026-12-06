@@ -2903,6 +2903,9 @@ local function CreateAuraButtonDebuffIcon(self, widgetOptions)
     local stripSize = pixelperfect(widgetOptions.stripSize)
     self:SetSize(pixelperfect(widgetOptions.width), pixelperfect(widgetOptions.height));
 
+    local db = Aptechka.db.profile
+    local isVertical = db.healthOrientation == "VERTICAL"
+
     local pixel = pixelperfect(1)
 
     self:SetFrameLevel(FRAMELEVEL.DEBUFFICON)
@@ -2961,6 +2964,12 @@ local function CreateAuraButtonDebuffIcon(self, widgetOptions)
 
     self.SetDebuffIconStyle = AuraButtonDebuffIcon_SetDebuffIconStyle
     self.SetAnimDirection = DebuffIcon_SetAnimDirection
+
+    if isVertical then
+        self:SetDebuffIconStyle("STRIP_LEFT", widgetOptions)
+    else
+        self:SetDebuffIconStyle("STRIP_BOTTOM", widgetOptions)
+    end
 
     return self
 end
@@ -3427,10 +3436,15 @@ local function Reconf(self)
         local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
         debuffContainer:SetFlowLayoutPadding(pixelperfect(stripSize-1),0,0,0) -- LRTB
 
+
+        --[=[
         if C_Secrets.ShouldAurasBeSecret() then return end
         -- You can modify existing pooled buttons (e.g., resizing, changing font strings, adjusting border colors, or toggling textures)
         -- using standard addon code only outside of combat and outside of arenas/battlegrounds. In combat, changes must be deferred via PLAYER_REGEN_ENABLED,
         -- and in instanced PvP, direct tainted access to the buttons is blocked.
+
+        -- /dump NugRaid1UnitButton1.DebuffContainer:GetAuraGroupFrame("debuffIcons", 1):HasAccessConstraints()
+        -- You can't even call :IsForbidden() on them withtou getting a error
         for _, debuffGroup in ipairs(debuffGroups) do
             local count = debuffContainer:GetAuraGroupFrameCount(debuffGroup)
             if count and count > 0 then
@@ -3442,6 +3456,7 @@ local function Reconf(self)
                 end
             end
         end
+        ]=]
     else
         self.health:SetOrientation("HORIZONTAL")
         self.health.fade:SetOrientation("HORIZONTAL")
@@ -3525,6 +3540,7 @@ local function Reconf(self)
         local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
         debuffContainer:SetFlowLayoutPadding(0,0,0,pixelperfect(stripSize-1)) -- LRTB
 
+        --[=[
         if not C_Secrets.ShouldAurasBeSecret() then return end
 
         for _, debuffGroup in ipairs(debuffGroups) do
@@ -3538,6 +3554,7 @@ local function Reconf(self)
                 end
             end
         end
+        ]=]
     end
 
 end
