@@ -285,5 +285,6 @@ globals = {
     "EditModeManagerFrame",
     "GameTooltip_SetDefaultAnchor",
     "C_Secrets",
+    "AuraUtil",
     "UnitPowerMissing",
 }

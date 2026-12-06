@@ -108,7 +108,7 @@ local UnitPowerMissing = UnitPowerMissing
 local UnitPowerMax = UnitPowerMax
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local UnitAura = UnitAura
-local ForEachAura = helpers.ForEachAura
+local ForEachAura = AuraUtil.ForEachAura
 local UnitAffectingCombat = UnitAffectingCombat
 local CUSTOM_CLASS_COLORS = CUSTOM_CLASS_COLORS
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
@@ -3209,7 +3209,7 @@ local encountered = {}
 -- AURAS
 -----------------------
 
-local function IndicatorAurasProc(frame, unit, index, slot, filter, name, icon, count, debuffType, duration, expirationTime, caster, isStealable, nameplateShowSelf, spellID )
+local function IndicatorAurasProc(frame, name, icon, count, debuffType, duration, expirationTime, caster, isStealable, nameplateShowSelf, spellID )
     -- local name, icon, count, _, duration, expirationTime, caster, _,_, spellID = UnitAura(unit, i, auraType)
 
     local opts = auras[spellID] or loadedAuras[spellID]
@@ -3326,7 +3326,7 @@ function Aptechka.FrameClearUnsafeAuras(frame, unit)
 end
 
 function Aptechka.FrameScanAuras(frame, unit)
-    if isAurasSecret then return end
+    if isAurasSecret or ShouldAurasBeSecret() then return end
 
     -- indicator cleanup
     table_wipe(encountered)
@@ -3341,8 +3341,15 @@ function Aptechka.FrameScanAuras(frame, unit)
 
     -- visType = UnitAffectingCombat("player") and "RAID_INCOMBAT" or "RAID_OUTOFCOMBAT"
 
+    ForEachAura(unit, "HELPFUL", nil, function(auraData)
+        if not issecretvalue(auraData.spellId) then
+            local name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID = UnpackAuraData(auraData)
+            IndicatorAurasProc(frame, name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+        end
+    end, true)
+
     -- New API (Universal)
-    ForEachAura(frame, unit, "HELPFUL", 5, handleBuffs)
+    -- ForEachAura(frame, unit, "HELPFUL", 5, handleBuffs)
     -- ForEachAura(frame, unit, "HARMFUL", 5, handleDebuffs)
 
     IndicatorAurasPostUpdate(frame, unit)
