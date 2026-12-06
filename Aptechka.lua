@@ -32,6 +32,7 @@ local UnitGetDetailedHealPrediction = UnitGetDetailedHealPrediction
 local COMBATLOG_OBJECT_AFFILIATION_UPTORAID = COMBATLOG_OBJECT_AFFILIATION_RAID + COMBATLOG_OBJECT_AFFILIATION_PARTY + COMBATLOG_OBJECT_AFFILIATION_MINE
 local isAurasSecret = false
 local ShouldAurasBeSecret = C_Secrets.ShouldAurasBeSecret
+local canaccessvalue = canaccessvalue
 
 local dummyNil = function() return nil end
 local dummyFalse = function() return false end
@@ -3298,7 +3299,9 @@ end
 local handleBuffs = function(frame, unit, index, slot, filter, auraData)
     local name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID = UnpackAuraData(auraData)
 
-    IndicatorAurasProc(frame, unit, index, slot, filter,    name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    if canaccessvalue(spellID) then
+        IndicatorAurasProc(frame, unit, index, slot, filter,    name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
+    end
     -- BuffProc(frame, unit, index, slot, filter,    name, icon, count, debuffType, duration, expirationTime, caster, _, _, spellID)
 end
 
