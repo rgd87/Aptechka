@@ -332,6 +332,13 @@ if playerClass == "PALADIN" then
     -- Light's Vigil
     A{ id = { 1310909, 1311593, 1311597 }, type = "HELPFUL", slot = "bars" }
 
+    -- Blessing of Kings
+    A{ id = { 20217, 25898 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, 0.30 , 1 }, priority = 50 }
+    -- Blessing of Might
+    A{ id = { 19740, 19834, 19835, 19836, 19837, 19838, 25291,   25782, 25916}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.38, 0.44 , 0.81 }, priority = 49 }
+    -- Blessing of Wisdom
+    A{ id = { 19742, 19850, 19852, 19853, 19854, 25290,   25894, 25918}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.78, 0.38 , 0.81 }, priority = 48 }
+
     --[[
     -- Holy Light
     Trace{id = { 635, 639, 647, 1026, 1042, 3472, 10328, 10329, 25292 } , template = "HealTrace", color = { 1, 1, 0.6} }
