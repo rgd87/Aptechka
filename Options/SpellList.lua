@@ -737,9 +737,10 @@ end
 local function Form_FillAuraSlots(controls, opts)
     -- controls.assignto:SetList(Aptechka:GetWidgetList())
     controls.slot:SetList({
-        bar4 = "Top Bar",
-        bars = "Main Bars",
-        Protective = "Protective",
+        bar4 = "Top Bar (Personal)",
+        bars = "Main Bars (Personal)",
+        ActiveMitigation = "Active Mitigation (Any)",
+        Protective = "Protective (Any)",
     })
     controls.slot:SetValue(opts.slot)
 end

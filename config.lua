@@ -2,6 +2,7 @@ local _, helpers = ...
 local _, playerClass = UnitClass("player")
 local isHealer = (playerClass == "PRIEST" or playerClass == "PALADIN" or playerClass == "SHAMAN" or playerClass == "DRUID" or playerClass == "MONK")
 local A = helpers.AddSecureAura
+local AGS = helpers.AddSecureAuraGlobal
 local Raidbuff = helpers.AddAura
 local AG = function() end --helpers.AddAuraGlobal
 local DispelTypes = helpers.DispelTypes
@@ -88,7 +89,7 @@ config.MindControlStatus = { name = "MIND_CONTROL", assignto = set("border", "mi
 local FRAMELEVEL = helpers.FRAMELEVEL
 local DEFAULT_TEXLEVEL = FRAMELEVEL.TEXTURE
 config.DefaultWidgets = {
-    raidbuff = { type = "IndicatorArray", width = 5, height = 5, point = "TOPLEFT", x = 0, y = 0, growth = "DOWN", max = 5, gap = 1 },
+    raidbuff = { type = "BarArray", width = 8, height = 3, point = "TOPLEFT", x = 0, y = 0, growth = "DOWN", max = 5, gap = 1 },
     -- mitigation = { type = "Bar", width=22, height=4, point="BOTTOMLEFT", x=4, y=-5, vertical = false},
     -- icon = { type = "Icon", width = 24, height = 24, point = "CENTER", x = 0, y = 0, alpha = 1, font = config.defaultFont, textsize = 12, outline = true, edge = true },
     -- icon = { type = "BarIcon", width = 24, height = 24, point = "CENTER", x = 0, y = 0, alpha = 1, font = config.defaultFont, textsize = 12, outline = true, edge = true, vertical = true },
@@ -460,6 +461,7 @@ AddAuraToContainer("ActiveMitigation", {
     77535, -- Blood Shield (from Death Strike)
 })
 
+
 -- DUNGEON MECHANICS
 AG{ id = 324092, template = "AreaDR" } -- Sanguine Depths, Shining Radiance (Naaru thing)
 
@@ -468,10 +470,13 @@ AG{ id = 324092, template = "AreaDR" } -- Sanguine Depths, Shining Radiance (Naa
 -- AG{ id = 296230, template = "SurvivalCD" } --Vitality Conduit
 
 -- ACTIVE MITIGATION
-AG{ id = 132404, template = "ActiveMitigation" } -- Shield Block
-AG{ id = 132403, template = "ActiveMitigation" } -- Shield of the Righteousness
-AG{ id = 203819, template = "ActiveMitigation" } -- Demon Spikes
-AG{ id = 192081, template = "ActiveMitigation" } -- Ironfur
+AGS{ id = 132404, slot = "ActiveMitigation" } -- Shield Block
+AGS{ id = 132403, slot = "ActiveMitigation" } -- Shield of the Righteousness
+AGS{ id = 203819, slot = "ActiveMitigation" } -- Demon Spikes
+AGS{ id = 192081, slot = "ActiveMitigation" } -- Ironfur
+AGS{ id = 77535,  slot = "ActiveMitigation" } -- Ironfur
+config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.189, 0.251, 0.010, 0.010 }
+-- /script Aptechka:ShowBarColorSampler({ 132404, 132403, 203819, 192081, 77535, })
 
 -- COVENANT
 -- AG{ id = 330749, template = "SurvivalCD" } -- Phial of Serenity (Patience, overtime soulbind trait from pelagos)

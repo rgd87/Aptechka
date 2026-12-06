@@ -3774,7 +3774,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
         end,
     });
 
-    buffs:AddAuraSlot("Protective", "HELPFUL|PLAYER", {
+    buffs:AddAuraSlot("Protective", "HELPFUL", {
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "PersonalDefensive"
             CreateAuraButtonBarIcon(button, config.auraContainers["Protective"].widgetOptions)
@@ -3811,9 +3811,6 @@ AptechkaDefaultConfig.GridSkin = function(self)
     });
 
     buffs:AddAuraSlot("ActiveMitigation", "HELPFUL", {
-        candidateFilters = {
-            includeSpellIDs = config.auraContainers["ActiveMitigation"].includeSpellIDs
-        },
         initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
             button.slotName = "ActiveMitigation"
             CreateAuraButtonIconBar(button, config.auraContainers["ActiveMitigation"].widgetOptions)
@@ -3825,6 +3822,9 @@ AptechkaDefaultConfig.GridSkin = function(self)
             button:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 5, -4*pixel)
         end,
     });
+    buffs:SetAuraSlotCandidateFilters("ActiveMitigation", {
+        includeSpellIDs = Aptechka:GetSpellsForAuraSlot("ActiveMitigation")
+    })
 
     --[==[
     if Aptechka.db.global.showRaidBuffs then

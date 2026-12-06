@@ -1863,6 +1863,9 @@ function Aptechka:UpdateAuraContainersSpells()
             frame.BuffContainer:SetAuraSlotCandidateFilters("Protective", {
                 includeSpellIDs = Aptechka:GetSpellsForAuraSlot("Protective")
             })
+            frame.BuffContainer:SetAuraSlotCandidateFilters("ActiveMitigation", {
+                includeSpellIDs = Aptechka:GetSpellsForAuraSlot("ActiveMitigation")
+            })
         end)
     end
 end

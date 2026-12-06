@@ -39,7 +39,6 @@ AddAuraToContainer("PersonalDefensive", {
     1289723, -- Welcoming Campfire
     1229739, -- Welcoming Campfire
 
-    20578, -- Cannibalize
     -- 1277324, -- Dark Sacrifice
 
     -- WARLOCK
@@ -96,6 +95,7 @@ AddAuraToContainer("OffensiveCD", {
     430, 431, 432, 1133, 1135, 1137, 22734, 24355, 29007, 26473, 26261, -- Classic water
     468767, -- SoD
 
+    20578, -- Cannibalize
     10060, -- Power Infusion
 })
 
@@ -192,7 +192,8 @@ if playerClass == "PRIEST" then
 
 
     -- Ancestral Fortitude & Inspiration
-    A{ id = { 14893, 15357, 15359,    16177, 16236, 16237 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+    A{ id = { 14893, 15357, 15359,    16177, 16236, 16237 },  type = "HELPFUL", slot = "ActiveMitigation", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+    config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
 
     -- Prayer of Mending
     A{ id = { 401877, 1240848, 1240849 }, type = "HELPFUL", slot = "bar4", priority = 70, isMine = true, color = { 1, 0, 102/255 }, maxCount = 5, infoType = "COUNT" }
@@ -200,7 +201,7 @@ if playerClass == "PRIEST" then
     -- Power Word: Fortitude and Prayer of Fortitude
     Raidbuff{ id = { 1243, 1244, 1245, 2791, 10937, 10938, 21562, 21564 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 1, 1}, priority = 100, isMissing = true, isKnownCheck = function() return IsPlayerSpell(1243) end }
     -- Prayer of Shadow Protection
-    -- A{ id = { 976, 10957, 10958, 27683 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 151/255, 86/255, 168/255 }, priority = 80, isMissing = true, isKnownCheck = function() return IsPlayerSpell(976) end }
+    Raidbuff{ id = { 976, 10957, 10958, 27683 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 151/255, 86/255, 168/255 }, priority = 80, isKnownCheck = function() return IsPlayerSpell(976) end }
 
     -- Prayer of Spirit, Divine Spirit
     Raidbuff{ id = { 14752, 14818, 14819, 27841, 27681 }, type = "HELPFUL", assignto = set("raidbuff"), color = {52/255, 172/255, 114/255}, priority = 90, isMissing = true,
@@ -333,11 +334,11 @@ if playerClass == "PALADIN" then
     A{ id = { 1310909, 1311593, 1311597 }, type = "HELPFUL", slot = "bars" }
 
     -- Blessing of Kings
-    A{ id = { 20217, 25898 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, 0.30 , 1 }, infoType = "DURATION", priority = 50 }
+    Raidbuff{ id = { 20217, 25898 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, 0.30 , 1 }, infoType = "DURATION", priority = 50 }
     -- Blessing of Might
-    A{ id = { 19740, 19834, 19835, 19836, 19837, 19838, 25291,   25782, 25916}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.38, 0.44 , 0.81 }, infoType = "DURATION", priority = 49 }
+    Raidbuff{ id = { 19740, 19834, 19835, 19836, 19837, 19838, 25291,   25782, 25916}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.38, 0.44 , 0.81 }, infoType = "DURATION", priority = 49 }
     -- Blessing of Wisdom
-    A{ id = { 19742, 19850, 19852, 19853, 19854, 25290,   25894, 25918}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.78, 0.38 , 0.81 }, infoType = "DURATION", priority = 48 }
+    Raidbuff{ id = { 19742, 19850, 19852, 19853, 19854, 25290,   25894, 25918}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.78, 0.38 , 0.81 }, infoType = "DURATION", priority = 48 }
 
     --[[
     -- Holy Light
@@ -374,7 +375,8 @@ if playerClass == "SHAMAN" then
     -- /script Aptechka:ShowBarColorSampler({ 408514 })
 
     -- Ancestral Fortitude & Inspiration
-    A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+    A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "ActiveMitigation", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
+    config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
 
     -- Riptide
     A{ id = { 408521, 1239242, 1239243 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.4 , 0.4, 1} }
@@ -469,8 +471,14 @@ if playerClass == "WARRIOR" then
     -- /script Aptechka:ShowBarColorSampler({ 5242 })
 
 
+    -- -- Blessing of Kings
+    -- Raidbuff{ id = { 20217, 25898 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.61, 0.30 , 1 }, infoType = "DURATION", priority = 50 }
+    -- -- Blessing of Might
+    -- Raidbuff{ id = { 19740, 19834, 19835, 19836, 19837, 19838, 25291,   25782, 25916}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.38, 0.44 , 0.81 }, infoType = "DURATION", priority = 49 }
+    -- -- Blessing of Wisdom
+    -- Raidbuff{ id = { 19742, 19850, 19852, 19853, 19854, 25290,   25894, 25918}, type = "HELPFUL", assignto = set("raidbuff"), color = { 0.78, 0.38 , 0.81 }, infoType = "DURATION", priority = 48 }
     -- Battle Shout
-    -- A{ id = { 5242, 6192, 6673, 11549, 11550, 11551, 25289 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50 }
+    -- Raidbuff{ id = { 5242, 6192, 6673, 11549, 11550, 11551, 25289 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
 
 end
 
@@ -488,8 +496,8 @@ if playerClass == "WARLOCK" then
     })
     ]]
 
-   -- Soulstone Resurrection
-   Raidbuff{ id = { 20707, 20762, 20763, 20764, 20765 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
+    -- Soulstone Resurrection
+    Raidbuff{ id = { 20707, 20762, 20763, 20764, 20765 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, showDuration = true, priority = 50 }
 
     -- Blood Pact
     Raidbuff{ id = { 6307, 7804, 7805, 11766, 11767 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, .4 , .4}, priority = 50 }

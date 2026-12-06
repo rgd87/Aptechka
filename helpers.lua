@@ -224,6 +224,12 @@ function helpers.AddSecureAura(opts)
         config[playerClass].secure_auras[data.id] = data
     end
 end
+function helpers.AddSecureAuraGlobal(opts)
+    local data = PrepareAuraOpts(opts)
+    if data then
+        config["GLOBAL"].secure_auras[data.id] = data
+    end
+end
 
 function helpers.AddAura(opts)
     local data = PrepareAuraOpts(opts)
