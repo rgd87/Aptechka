@@ -136,7 +136,7 @@ local formCache = {}
 
 local function UpdateHeader(header)
     if not CURRENT_FORM then
-        header.delete:SetDisabled(true)
+        -- header.delete:SetDisabled(true)
         header.profileClear:SetDisabled(true)
         header.profileCheckbox:SetDisabled(true)
         header.reset:SetDisabled(true)
@@ -146,7 +146,7 @@ local function UpdateHeader(header)
     local name = CURRENT_FORM.widgetName
     local popts, gopts = Aptechka:GetWidgetsOptions(name)
     local isProtected = AptechkaDefaultConfig.DefaultWidgets[name]
-    header.delete:SetDisabled(isProtected)
+    -- header.delete:SetDisabled(isProtected)
     header.reset:SetDisabled(not isProtected)
 
     local hasProfileSettings = popts ~= nil -- and next(popts)
@@ -251,6 +251,7 @@ function ns.CreateWidgetConfig(name, parent)
 
     frame.SelectForConfig = SelectForConfig
 
+    --[[
     local new = AceGUI:Create("Button")
     new:SetText(L"New")
     new:SetRelativeWidth(0.14)
@@ -281,6 +282,7 @@ function ns.CreateWidgetConfig(name, parent)
     end)
     frame:AddChild(delete)
     frame.header.delete = delete
+    ]]
 
     local profileCheckbox = AceGUI:Create("CheckBox")
     -- profileCheckbox:SetLabel(L"Profile-specific")
@@ -288,7 +290,7 @@ function ns.CreateWidgetConfig(name, parent)
         self:SetLabel(string.format("%s : %s", L"Profile-specific", Aptechka.db:GetCurrentProfile()))
     end
     profileCheckbox:Update()
-    profileCheckbox:SetRelativeWidth(0.37)
+    profileCheckbox:SetRelativeWidth(0.65)
     profileCheckbox:SetCallback("OnValueChanged", function(self, event, value)
         CURRENT_FORM:SetTargetWidget(CURRENT_FORM.widgetName, value)
     end)

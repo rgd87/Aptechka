@@ -24,10 +24,10 @@ highlightingFrame.name = highlightingName
 highlightingFrame.parent = "Aptechka"
 -- InterfaceOptions_AddCategory(highlightingFrame);
 
--- local _, widgetsName, widgetsFrame = ns.CreateWidgetConfig(L"Widgets"..newFeatureIcon, "Aptechka")
--- widgetsFrame.name = widgetsName
--- widgetsFrame.parent = "Aptechka"
--- f.widgetConfig = widgetsFrame.rootFrame
+local _, widgetsName, widgetsFrame = ns.CreateWidgetConfig(L"Widgets"..newFeatureIcon, "Aptechka")
+widgetsFrame.name = widgetsName
+widgetsFrame.parent = "Aptechka"
+f.widgetConfig = widgetsFrame.rootFrame
 -- InterfaceOptions_AddCategory(f.widgetConfig.frame);
 
 local spellListOptName, spellListName, spellListFrame = ns.CreateSpellList()
@@ -85,11 +85,12 @@ function f.Open()
                 value = "HIGHLIGHTS",
                 text = highlightingName,
             },
+            ]]
             {
                 value = "WIDGETCONFIG",
                 text = widgetsName,
             },
-
+            --[[
             {
                 value = statusOptName,
                 text = statusName,
@@ -111,7 +112,7 @@ function f.Open()
             HIGHLIGHTS = highlightingFrame,
             BLACKLIST = blacklistFrame,
             SPELLLIST = spellListFrame,
-            -- WIDGETCONFIG = widgetsFrame,
+            WIDGETCONFIG = widgetsFrame,
         }
 
         treegroup.text = "123"
