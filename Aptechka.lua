@@ -1439,6 +1439,9 @@ local PowerTypeHandlers = {
 function Aptechka.FrameUpdatePower(frame, unit, ptype)
     -- local special = SpecialPowerTypeHandlers[ptype]
     -- if special then special(frame, unit, ptype) end
+    if not ptype then
+        ptype = frame.power.powerType
+    end
 
     if ptype == frame.power.powerType then
         local handler = PowerTypeHandlers[ptype]
@@ -1450,6 +1453,9 @@ function Aptechka.UNIT_POWER_UPDATE(self, event, unit, ptype)
 end
 
 function Aptechka.FrameUpdatePowerMax(frame, unit, ptype)
+    if not ptype then
+        ptype = frame.power.powerType
+    end
     if ptype == frame.power.powerType then
         local currentPowerTypeIndex = frame.power.powerTypeIndex
         local powerMax = UnitPowerMax(unit, currentPowerTypeIndex)
@@ -1469,10 +1475,11 @@ do
         MONK = true,
         EVOKER = true,
     }
-    local showHybridMana = false
+    local showHybridMana = true
     function Aptechka.FrameUpdateDisplayPower(frame, unit)
         local pindex, pname = UnitPowerType(unit)
         local _, unitClass = UnitClass(unit)
+        if issecretvalue(unitClass) then unitClass = "UNKNOWN" end
 
         local showPowerTypesTank = Aptechka.db.profile.showPowerTypesTank
         local showPowerTypesDamage = Aptechka.db.profile.showPowerTypesDamage
@@ -1498,9 +1505,15 @@ do
             showPowerBar = false
         end
 
-        frame.power:OnPowerTypeChange(pname, not showPowerBar)
-        frame.power.powerType = showPowerBar and pname or "NONE"
-        frame.power.powerTypeIndex = showPowerBar and pindex or nil
+        if showPowerBar then
+            frame.power:OnPowerTypeChange(pname, false)
+            frame.power.powerType = pname
+            frame.power.powerTypeIndex = pindex
+        else
+            frame.power:OnPowerTypeChange(pname, true)
+            frame.power.powerType = "NONE"
+            frame.power.powerTypeIndex = nil
+        end
         Aptechka.FrameUpdatePowerColor(frame, unit, frame.power.powerType)
     end
 end
@@ -1508,16 +1521,14 @@ end
 -- Aux function for GUI
 function Aptechka.FrameUpdateDisplayPowerAndRefresh(frame, unit)
     Aptechka.FrameUpdateDisplayPower(frame, unit)
-    local pnum, ptype = UnitPowerType(unit)
-    Aptechka.FrameUpdatePowerMax(frame, unit, ptype)
-    Aptechka.FrameUpdatePower(frame, unit, ptype)
+    Aptechka.FrameUpdatePowerMax(frame, unit)
+    Aptechka.FrameUpdatePower(frame, unit)
 end
 
 function Aptechka.UNIT_DISPLAYPOWER(self, event, unit)
     self:ForEachUnitFrame(unit, Aptechka.FrameUpdateDisplayPower)
-    local pnum, ptype = UnitPowerType(unit)
-    self:ForEachUnitFrame(unit, Aptechka.FrameUpdatePowerMax, ptype)
-    self:ForEachUnitFrame(unit, Aptechka.FrameUpdatePower, ptype)
+    self:ForEachUnitFrame(unit, Aptechka.FrameUpdatePowerMax)
+    self:ForEachUnitFrame(unit, Aptechka.FrameUpdatePower)
 end
 
 function Aptechka.FrameOnEnteredVehicle(frame, unit)
@@ -1554,8 +1565,8 @@ function Aptechka.FrameOnEnteredVehicle(frame, unit)
             Aptechka.FrameUpdateHealth(frame, vehicleUnit)
             Aptechka.FrameUpdateDisplayPower(frame, unit)
             local pnum, ptype = UnitPowerType(unit)
-            Aptechka.FrameUpdatePowerMax(frame, unit, ptype)
-            Aptechka.FrameUpdatePower(frame, unit, ptype)
+            Aptechka.FrameUpdatePowerMax(frame, unit)
+            Aptechka.FrameUpdatePower(frame, unit)
             Aptechka.FrameUpdateAbsorb(frame, vehicleUnit)
             Aptechka.FrameUpdateHealAbsorb(frame, vehicleUnit)
             Aptechka.FrameCheckPhase(frame, vehicleUnit)
@@ -1602,9 +1613,8 @@ function Aptechka.FrameOnExitedVehicle(frame, unit)
     Aptechka.FrameUpdateHealthMax(frame, owner)
     Aptechka.FrameUpdateHealth(frame, owner)
     Aptechka.FrameUpdateDisplayPower(frame, owner)
-    local ptype = select(2,UnitPowerType(owner))
-    Aptechka.FrameUpdatePowerMax(frame, owner, ptype)
-    Aptechka.FrameUpdatePower(frame, owner, ptype)
+    Aptechka.FrameUpdatePowerMax(frame, owner)
+    Aptechka.FrameUpdatePower(frame, owner)
     Aptechka.FrameUpdateAbsorb(frame, owner)
     Aptechka.FrameUpdateHealAbsorb(frame, owner)
     Aptechka.FrameScanAuras(frame, owner)
@@ -2310,9 +2320,8 @@ local function updateUnitButton(self, unit)
     end
     state.wasDead = nil
     Aptechka.FrameUpdateDisplayPower(self, unit)
-    local ptype = select(2,UnitPowerType(unit))
-    Aptechka.FrameUpdatePowerMax(self, unit, ptype)
-    Aptechka.FrameUpdatePower(self, unit, ptype)
+    Aptechka.FrameUpdatePowerMax(self, unit)
+    Aptechka.FrameUpdatePower(self, unit)
     Aptechka.FrameUpdateHealthMax(self, unit)
     Aptechka.FrameUpdateHealth(self, unit)
     Aptechka.FrameUpdateAbsorb(self, unit)
