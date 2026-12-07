@@ -191,6 +191,7 @@ local defaults = {
             },
         },
         widgetConfig = config.DefaultWidgets,
+        auraSlots = config.auraContainers,
     },
     profile = {
         point = "CENTER",

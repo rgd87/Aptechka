@@ -171,7 +171,7 @@ if playerClass == "PRIEST" then
         -- 6788, -- Weakened Soul
         552, -- Abolish Disease
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.739, 0.610, 0.015, 0.022 }
+    config.auraSlots.bars.sampleRect = { 0.739, 0.610, 0.015, 0.022 }
     -- /script Aptechka:ShowBarColorSampler({ 139,7001, 17, 552  })
     -- /script Aptechka:ShowBarColorSampler({ 139,7001, 17, 552, 16177, 14893  })
 
@@ -193,7 +193,7 @@ if playerClass == "PRIEST" then
 
     -- Ancestral Fortitude & Inspiration
     A{ id = { 14893, 15357, 15359,    16177, 16236, 16237 },  type = "HELPFUL", slot = "ActiveMitigation", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
-    config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
+    config.auraSlots.ActiveMitigation.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
 
     -- Prayer of Mending
     A{ id = { 401877, 1240848, 1240849 }, type = "HELPFUL", slot = "bar4", priority = 70, isMine = true, color = { 1, 0, 102/255 }, maxCount = 5, infoType = "COUNT" }
@@ -249,7 +249,7 @@ if playerClass == "DRUID" then
         2893, -- Abolish Poison
         408120, 1238214, 1238215 -- Wild Growth
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.310, 0.259, 0.011, 0.007 }
+    config.auraSlots.bars.sampleRect = { 0.310, 0.259, 0.011, 0.007 }
     -- /script Aptechka:ShowBarColorSampler({ 774, 2893, 8936, 408120 })
 
 
@@ -303,7 +303,7 @@ if playerClass == "PALADIN" then
         1310909, 1311593, 1311597, -- Light's Vigil
         1044, -- Blessing of Freedom
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.250, 0.468, 0.006, 0.030 }
+    config.auraSlots.bars.sampleRect = { 0.250, 0.468, 0.006, 0.030 }
     -- /script Aptechka:ShowBarColorSampler({ 1044 })
 
     AddAuraToContainer("bar4", {
@@ -363,7 +363,7 @@ if playerClass == "SHAMAN" then
     AddAuraToContainer("bars", {
         408521, 1239242, 1239243, -- Riptide
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
+    config.auraSlots.bars.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
     -- /script Aptechka:ShowBarColorSampler({ 61295, 444490  })
     -- /script Aptechka:ShowBarColorSampler({ 408521, 16177, 14893 })
 
@@ -371,12 +371,12 @@ if playerClass == "SHAMAN" then
     --     408514, -- Earth Shield
     -- })
     -- ChangeWidgetColorForContainer("bar4",  0.2, 1, 0.2)
-    config.auraContainers.bar4.widgetOptions.sampleRect = { 0.345, 0.087, 0.012, 0.048 }
+    config.auraSlots.bar4.sampleRect = { 0.345, 0.087, 0.012, 0.048 }
     -- /script Aptechka:ShowBarColorSampler({ 408514 })
 
     -- Ancestral Fortitude & Inspiration
     A{ id = { 16177, 16236, 16237,    14893, 15357, 15359 },  type = "HELPFUL", slot = "ActiveMitigation", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.7, 0.7, 0.7 } }
-    config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
+    config.auraSlots.ActiveMitigation.sampleRect = { 0.460, 0.490, 0.020, 0.020 }
 
     -- Riptide
     A{ id = { 408521, 1239242, 1239243 },  type = "HELPFUL", slot = "bars", infoType = "DURATION", scale = 1.3, isMine = true, color = { 0.4 , 0.4, 1} }
@@ -467,7 +467,7 @@ if playerClass == "WARRIOR" then
     -- AddAuraToContainer("bars", {
         -- 5242, 6192, 6673, 11549, 11550, 11551, 25289, -- Battle Shout
     -- })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.106, 0.255, 0.133, 0.136 }
+    config.auraSlots.bars.sampleRect = { 0.106, 0.255, 0.133, 0.136 }
     -- /script Aptechka:ShowBarColorSampler({ 5242 })
 
 

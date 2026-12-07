@@ -155,71 +155,51 @@ config.allowedPowerTypesDamage = {
 }
 
 
-config.auraContainers = {
-    bars = {
-        widgetOptions = { width = 21, height = 5, sampleRect = {0.20, 0.35, 0.05, 0.02}, pandemicColor = { 1, 0.1, 0.1, 0.7 }, }, -- x,y,w,h
-        includeSpellIDs = {}
-    },
-    bar4 = {
-        widgetOptions = { width = 21, height = 5, color = {0,1,0,1}, pandemicColor = { 1, 0.1, 0.1, 0.7 }, }, -- sampleRect = {0.20, 0.35, 0.05, 0.02},
-        includeSpellIDs = {}
-    },
-    debuffIcons = {
-        widgetOptions = { width = 13, height = 13, countSize = 13, stripSize = 3 },
-    },
-    debuffIconsBIG = {
-        widgetOptions = { width = 16*1.3, height = 13*1.3, countSize = 14, stripSize = 3 },
-    },
-    PersonalDefensive = {
-        widgetOptions = { width = 12, height = 18 },
-        includeSpellIDs = {}
-    },
-    Protective = {
-        widgetOptions = { width = 11, height = 11 },
-        includeSpellIDs = {}
-    },
-    BigDefensive = {
-        widgetOptions = { width = 24, height = 24 },
-        includeSpellIDs = {}
-    },
-    ActiveMitigation = {
-        widgetOptions = { width = 21, height = 4, sampleRect = {0.20, 0.35, 0.05, 0.02}, },
-        includeSpellIDs = {}
-    },
-    OffensiveCD = {
-        widgetOptions = { width = 12, height = 18 },
-        includeSpellIDs = {}
-    },
-    dispelIndicator = {
-        widgetOptions = { width = 17, height = 17, rotation = 180 },
-    },
-    raidBuff1 = {
-        widgetOptions = { width = 11, height = 11, spark = false, rotation = 0, color = {1,1,1}, },
-        includeSpellIDs = {}
-    },
-    raidBuff2 = {
-        widgetOptions = { width = 11, height = 11, spark = false },
-        includeSpellIDs = {}
-    },
+config.auraSlots = {
+    bars = { width = 21, height = 5, sampleRect = {0.20, 0.35, 0.05, 0.02}, pandemicColor = { 1, 0.1, 0.1, 0.7 },  },
+    bar4 = { width = 21, height = 5, color = {0,1,0,1}, pandemicColor = { 1, 0.1, 0.1, 0.7 }, },
+    debuffIcons = { width = 13, height = 13, countSize = 13, stripSize = 3 },
+    debuffIconsBIG = { width = 16*1.3, height = 13*1.3, countSize = 14, stripSize = 3 },
+    PersonalDefensive = { width = 12, height = 18 },
+    Protective = { width = 11, height = 11 },
+    BigDefensive = { width = 24, height = 24 },
+    ActiveMitigation = { width = 21, height = 4, sampleRect = {0.20, 0.35, 0.05, 0.02}, },
+    OffensiveCD = { width = 12, height = 18 },
+    dispelIndicator = { width = 17, height = 17, rotation = 180 },
+    -- raidBuff1 = { width = 11, height = 11, spark = false },
+    -- raidBuff2 = { width = 11, height = 11, spark = false },
 }
+
+config.auraSlotSpells = {
+    -- bars = {},
+    -- bar4 = {},
+    -- debuffIcons = {},
+    -- debuffIconsBIG = {},
+    PersonalDefensive = {},
+    -- Protective = {},
+    BigDefensive = {},
+    -- ActiveMitigation = {},
+    OffensiveCD = {},
+    -- dispelIndicator = {},
+}
+
 function helpers.AddAuraToContainer(slotName, spellIDs)
-    if not config.auraContainers[slotName] then return end
-    local slotConfig = config.auraContainers[slotName]
+    if not config.auraSlotSpells[slotName] then return end
+    local slotSpells = config.auraSlotSpells[slotName]
 
     if type(spellIDs) == "table" then
         for _, id in ipairs(spellIDs) do
-            slotConfig.includeSpellIDs[id] = true
+            slotSpells[id] = true
         end
     end
 end
 local AddAuraToContainer = helpers.AddAuraToContainer
 
 function helpers.ChangeWidgetColorForContainer(slotName, r,g,b,a)
-    if not config.auraContainers[slotName] then return end
-    local slotConfig = config.auraContainers[slotName]
-    slotConfig.widgetOptions = slotConfig.widgetOptions or {}
+    if not config.auraSlots[slotName] then return end
+    local slotConfig = config.auraSlots[slotName]
     if not a then a = 1 end
-    slotConfig.widgetOptions.color = {r,g,b,a}
+    slotConfig.color = {r,g,b,a}
 end
 local ChangeWidgetColorForContainer = helpers.ChangeWidgetColorForContainer
 
@@ -475,7 +455,7 @@ AGS{ id = 132403, slot = "ActiveMitigation" } -- Shield of the Righteousness
 AGS{ id = 203819, slot = "ActiveMitigation" } -- Demon Spikes
 AGS{ id = 192081, slot = "ActiveMitigation" } -- Ironfur
 AGS{ id = 77535,  slot = "ActiveMitigation" } -- Ironfur
-config.auraContainers.ActiveMitigation.widgetOptions.sampleRect = { 0.189, 0.251, 0.010, 0.010 }
+config.auraSlots.ActiveMitigation.sampleRect = { 0.189, 0.251, 0.010, 0.010 }
 -- /script Aptechka:ShowBarColorSampler({ 132404, 132403, 203819, 192081, 77535, })
 
 -- COVENANT
@@ -617,21 +597,20 @@ if playerClass == "PRIEST" then
 
         1253593, -- Void Shield
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.762, 0.685, 0.049, 0.054 }
+    config.auraSlots.bars.sampleRect = { 0.762, 0.685, 0.049, 0.054 }
     -- /script Aptechka:ShowBarColorSampler({ 139,17, 271466, 1253593  })
 
     AddAuraToContainer("bar4", {
         41635, -- Prayer of Mending
         194384 -- Atonement
     })
-    -- config.auraContainers.bar4.widgetOptions.sampleRect = { 0.500, 0.136, 0.025, 0.026 }
+    -- config.auraSlots.bar4.sampleRect = { 0.500, 0.136, 0.025, 0.026 }
     -- /script Aptechka:ShowBarColorSampler({ 41635, 194384 })
     ChangeWidgetColorForContainer("bar4",  1, .3, .3)
 
     AddAuraToContainer("raidBuff1", {
         21562, -- Power Word: Fortitude
     })
-    config.auraContainers["raidBuff1"].widgetOptions.color = {1, 1, 1}
 
     -- AddAuraToContainer("raidBuff2", {
     --     21562, -- Power Word: Fortitude
@@ -707,7 +686,7 @@ if playerClass == "MONK" then
         119611, -- Renewing Mist
     })
     ChangeWidgetColorForContainer("bar4",  38/255, 221/255, 163/255)
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.710, 0.690, 0.028, 0.028 }
+    config.auraSlots.bars.sampleRect = { 0.710, 0.690, 0.028, 0.028 }
 
     --Renewing Mist
     A{ id = 119611, type = "HELPFUL", slot = "bar4", refreshTime = 20*0.3, extend_below = 20, isMine = true, color = {38/255, 221/255, 163/255}, infoType = "DURATION" }
@@ -764,7 +743,7 @@ if playerClass == "PALADIN" then
         432502, -- Sacred Weapon (Holy Armaments)
         469703, -- Tempered in Battle (Holy Armaments)
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.485, 0.213, 0.071, 0.074 }
+    config.auraSlots.bars.sampleRect = { 0.485, 0.213, 0.071, 0.074 }
     -- /script Aptechka:ShowBarColorSampler({ 148039,431381, 156322, 432502, 469703  })
 
     AddAuraToContainer("bar4", {
@@ -773,7 +752,7 @@ if playerClass == "PALADIN" then
         156910, -- Beacon of Faith
         1244893, -- Beacon of the Savior
     })
-    config.auraContainers.bar4.widgetOptions.sampleRect = { 0.797, 0.331, 0.056, 0.030 }
+    config.auraSlots.bar4.sampleRect = { 0.797, 0.331, 0.056, 0.030 }
     -- /script Aptechka:ShowBarColorSampler({ 200025, 53563, 156910, 1244893  })
     ChangeWidgetColorForContainer("bar4",  1, .3, .3)
 
@@ -843,7 +822,7 @@ if playerClass == "SHAMAN" then
         61295, -- Riptide
         444490, -- Hydrobubble
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.469, 0.387, 0.047, 0.038 }
+    config.auraSlots.bars.sampleRect = { 0.469, 0.387, 0.047, 0.038 }
     -- /script Aptechka:ShowBarColorSampler({ 61295, 444490  })
 
     AddAuraToContainer("bar4", {
@@ -902,7 +881,7 @@ if playerClass == "DRUID" then
         8936, -- Regrowth
         48438, -- Wild Growth
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.310, 0.259, 0.011, 0.007 }
+    config.auraSlots.bars.sampleRect = { 0.310, 0.259, 0.011, 0.007 }
     -- /script Aptechka:ShowBarColorSampler({ 774, 155777, 8936, 48438 })
 
     AddAuraToContainer("bar4", {
@@ -919,8 +898,6 @@ if playerClass == "DRUID" then
         474750, -- Symbiotic Relationship
     })
     ]]
-
-    config.auraContainers["raidBuff1"].widgetOptions.color = {235/255 , 145/255, 199/255}
 
     Raidbuff{ id = 1126,  type = "HELPFUL", assignto = set("raidbuff"), color = { 235/255 , 145/255, 199/255}, isMissing = true } --Mark of the Wild
 
@@ -985,14 +962,14 @@ if playerClass == "EVOKER" then
         395296, -- Ebon Might
         410089, -- Prescience
     })
-    config.auraContainers.bars.widgetOptions.sampleRect = { 0.510, 0.449, 0.010, 0.010 }
+    config.auraSlots.bars.sampleRect = { 0.510, 0.449, 0.010, 0.010 }
     -- /script Aptechka:ShowBarColorSampler({ 373267, 366155, 367364, 355941, 363502, 395296, 410089, })
 
     AddAuraToContainer("bar4", {
         364343, -- Echo
         360827, -- Blistering Scales
     })
-    -- config.auraContainers.bar4.widgetOptions.sampleRect = { 0.300, 0.444, 0.010, 0.010 }
+    -- config.auraSlots.bar4.sampleRect = { 0.300, 0.444, 0.010, 0.010 }
     -- /script Aptechka:ShowBarColorSampler({ 364343, 360827 })
     ChangeWidgetColorForContainer("bar4", 1, 0.55, 0)
 
@@ -1000,7 +977,6 @@ if playerClass == "EVOKER" then
     -- AddAuraToContainer("raidBuff1", {
     --     381748, 381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758, -- Blessing of the Bronze
     -- })
-    config.auraContainers["raidBuff1"].widgetOptions.color = {1, 0.6, 0}
 
     -- Blessing of the Bronze
     Raidbuff{ id = { 381748, 381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758 }, type = "HELPFUL", assignto = set("raidbuff"), color = { 1, 0.6, 0}, priority = 50, isMissing = true }
