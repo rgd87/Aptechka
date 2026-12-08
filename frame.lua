@@ -3627,6 +3627,13 @@ end
 SlotTypes.Corner = function (button, slotName, widgetOptions)
     CreateAuraButtonCornerIndicator(button, widgetOptions)
     button:SetHideTooltipInCombat(true)
+    local dispelOptions = {
+        style = Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset,
+        showWithoutDispelType = true,
+        showAlways = true,
+        showWhenHarmful = true,
+		showWhenHelpful = true,
+    }
     button:AddDispelTypeTexture(button.texture, dispelOptions)
 
     local parent = button:GetParent()

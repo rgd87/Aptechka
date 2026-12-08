@@ -62,7 +62,7 @@ AddAuraToContainer("PersonalDefensive", {
     19263, -- Deterrence
 
     -- WARRIOR
-    20230, -- Retaliation
+    -- 20230, -- Retaliation[dup]
     12976, --Last Stand
     -- 402913, -- Enraged Regeneration[SoD]
 

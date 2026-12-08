@@ -885,15 +885,25 @@ function Aptechka:ReconfigureAuraSlot(slotName)
             if count and count > 0 then
                 for i = 1, count do
                     local auraButton = buffs:GetAuraGroupFrame(slotName, i)
-                    if auraButton and auraButton:CanBeAccessedInContext() then
-                        auraButton:Configure(widgetOptions)
+                    if auraButton then
+                        if auraButton:CanBeAccessedInContext() then
+                            auraButton:Configure(widgetOptions)
+                        else
+                            print("Can not change Aura Slots during UI lockdown")
+                            return
+                        end
                     end
                 end
             end
         else
             local auraButton = buffs:GetAuraSlotFrame(slotName)
-            if auraButton and auraButton:CanBeAccessedInContext() then
-                auraButton:Configure(widgetOptions)
+            if auraButton then
+                if auraButton:CanBeAccessedInContext() then
+                    auraButton:Configure(widgetOptions)
+                else
+                    print("Can not change Aura Slots during UI lockdown")
+                    return
+                end
             end
         end
     end)
