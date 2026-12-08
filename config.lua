@@ -157,15 +157,15 @@ config.allowedPowerTypesDamage = {
 
 config.auraSlots = {
     bars = { width = 21, height = 5, sampleRect = {0.20, 0.35, 0.05, 0.02}, pandemicColor = { 1, 0.1, 0.1, 0.7 },  },
-    bar4 = { width = 21, height = 5, color = {0,1,0,1}, pandemicColor = { 1, 0.1, 0.1, 0.7 }, },
+    bar4 = { width = 21, height = 5, point = "TOPRIGHT", x = 0, y = 2,  count = true,  color = {0,1,0,1}, pandemicColor = { 1, 0.1, 0.1, 0.7 }, },
     debuffIcons = { width = 13, height = 13, countSize = 13, stripSize = 3 },
     debuffIconsBIG = { width = 16*1.3, height = 13*1.3, countSize = 14, stripSize = 3 },
-    PersonalDefensive = { width = 12, height = 18 },
-    Protective = { width = 11, height = 11 },
-    BigDefensive = { width = 24, height = 24 },
-    ActiveMitigation = { width = 21, height = 4, sampleRect = {0.20, 0.35, 0.05, 0.02}, },
-    OffensiveCD = { width = 12, height = 18 },
-    dispelIndicator = { width = 17, height = 17, rotation = 180 },
+    PersonalDefensive = { width = 12, height = 18, point = "TOPRIGHT", x = 5, y = -9 },
+    OffensiveCD = { width = 12, height = 18, point = "TOPRIGHT", x = 5-13, y = -9 },
+    Protective = { width = 11, height = 11, point = "TOPRIGHT", x = 2, y = 2 },
+    BigDefensive = { width = 24, height = 24, point = "CENTER", x = 0, y = 0 },
+    ActiveMitigation = { width = 21, height = 4, point = "BOTTOMLEFT", x = 5, y = -4,    sampleRect = {0.20, 0.35, 0.05, 0.02}, },
+    dispelIndicator = { width = 17, height = 17, point = "TOPLEFT", x = 0, y = 0, rotation = 180 },
     -- raidBuff1 = { width = 11, height = 11, spark = false },
     -- raidBuff2 = { width = 11, height = 11, spark = false },
 }

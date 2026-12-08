@@ -191,7 +191,7 @@ local defaults = {
             },
         },
         widgetConfig = config.DefaultWidgets,
-        auraSlots = config.auraContainers,
+        auraSlots = CopyTable(config.auraSlots),
     },
     profile = {
         point = "CENTER",
@@ -874,6 +874,29 @@ function Aptechka:ReconfigureAllWidgets()
     for widgetName in pairs(Aptechka.db.global.widgetConfig) do
         self:ReconfigureWidget(widgetName)
     end
+end
+
+function Aptechka:ReconfigureAuraSlot(slotName)
+    Aptechka:ForEachFrame(function(frame, unit)
+        local buffs = frame.BuffContainer
+        local widgetOptions = Aptechka.db.global.auraSlots[slotName]
+        if slotName == "bars" then
+            local count = buffs:GetAuraGroupFrameCount(slotName)
+            if count and count > 0 then
+                for i = 1, count do
+                    local auraButton = buffs:GetAuraGroupFrame(slotName, i)
+                    if auraButton and auraButton:CanBeAccessedInContext() then
+                        auraButton:Configure(widgetOptions)
+                    end
+                end
+            end
+        else
+            local auraButton = buffs:GetAuraSlotFrame(slotName)
+            if auraButton and auraButton:CanBeAccessedInContext() then
+                auraButton:Configure(widgetOptions)
+            end
+        end
+    end)
 end
 
 function Aptechka:ReconfigureWidget(widgetName)

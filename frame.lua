@@ -2632,7 +2632,7 @@ local function ReconfAuraButtonIconBar(self, widgetOptions)
     end
     return true
 end
-local function CreateAuraButtonIconBar(self, widgetOptions, createText)
+local function CreateAuraButtonIconBar(self, widgetOptions)
     self:SetSize(pixelperfect(widgetOptions.width), pixelperfect(widgetOptions.height));
 
     local bar = CreateFrame("StatusBar",nil,self)
@@ -2692,7 +2692,7 @@ local function CreateAuraButtonIconBar(self, widgetOptions, createText)
         self.dodge = dodge
     end
 
-    if createText then
+    if widgetOptions.count then
         local text = bar:CreateFontString(nil, "ARTWORK")
         local font = LSM:Fetch("font", config.defaultFont)
         text:SetFont(font, 12, "OUTLINE")
@@ -3444,13 +3444,16 @@ local function Reconf(self)
         -- and in instanced PvP, direct tainted access to the buttons is blocked.
 
         -- /dump NugRaid1UnitButton1.DebuffContainer:GetAuraGroupFrame("debuffIcons", 1):HasAccessConstraints()
-        -- You can't even call :IsForbidden() on them withtou getting a error
+        -- https://warcraft.wiki.gg/wiki/API:FrameScriptObject_GetAccessRestrictions
+        -- /dump NugRaid1UnitButton1.DebuffContainer:GetAuraGroupFrame("debuffIcons", 1):GetAccessRestrictions()
+        -- /dump NugRaid1UnitButton1.DebuffContainer:GetAuraGroupFrame("debuffIcons", 1):CanBeAccessedInContext()
+
         for _, debuffGroup in ipairs(debuffGroups) do
             local count = debuffContainer:GetAuraGroupFrameCount(debuffGroup)
             if count and count > 0 then
                 for i = 1, count do
                     local auraButton = debuffContainer:GetAuraGroupFrame(debuffGroup, i)
-                    if auraButton then
+                    if auraButton and auraButton:CanBeAccessedInContext() then
                         auraButton:SetDebuffIconStyle("STRIP_LEFT", config.auraContainers[debuffGroup].widgetOptions)
                     end
                 end
@@ -3548,7 +3551,7 @@ local function Reconf(self)
             if count and count > 0 then
                 for i = 1, count do
                     local auraButton = debuffContainer:GetAuraGroupFrame(debuffGroup, i)
-                    if auraButton then
+                    if auraButton and auraButton:CanBeAccessedInContext() then
                         auraButton:SetDebuffIconStyle("STRIP_BOTTOM", config.auraContainers[debuffGroup].widgetOptions)
                     end
                 end
@@ -3558,6 +3561,89 @@ local function Reconf(self)
     end
 
 end
+
+
+local SlotTypes = {}
+SlotTypes.BarGroup = function (button, slotName, widgetOptions)
+    CreateAuraButtonIconBar(button, widgetOptions)
+    button:SetHideTooltipInCombat(true)
+
+    button.Configure = button.Reconfigure
+
+    button.bar:SetFrameLevel(FRAMELEVEL.BAR+10)
+    button:SetIcon(button.icon)
+    button:SetDurationBar(button.bar)
+    button:AddPandemicRegion(button.pandemic)
+end
+
+SlotTypes.Bar = function (button, slotName, widgetOptions)
+    CreateAuraButtonIconBar(button, widgetOptions)
+    button:SetFrameLevel(FRAMELEVEL.BAR+20)
+
+    button:SetHideTooltipInCombat(true)
+    if widgetOptions.sampleRect then
+        button:SetIcon(button.icon)
+    end
+    button:SetDurationBar(button.bar)
+    if widgetOptions.count then
+        button:SetApplicationCount(button.text)
+    end
+    if widgetOptions.pandemicColor then
+        button:AddPandemicRegion(button.pandemic)
+    end
+
+    button.Configure = function(self, newOpts)
+        self:Reconfigure(newOpts)
+
+        local parent = self:GetParent()
+        self:ClearAllPoints()
+        self:SetPoint(newOpts.point, parent, newOpts.point, pixelperfect(newOpts.x), pixelperfect(newOpts.y))
+    end
+
+    local parent = button:GetParent()
+    button:SetPoint(widgetOptions.point, parent, widgetOptions.point, pixelperfect(widgetOptions.x), pixelperfect(widgetOptions.y))
+end
+
+SlotTypes.Icon = function (button, slotName, widgetOptions)
+    CreateAuraButtonBarIcon(button, widgetOptions)
+    -- button:SetHideTooltipInCombat(true)
+
+    button.Configure = function(self, newOpts)
+        self:Reconfigure(newOpts)
+
+        local parent = self:GetParent()
+        self:ClearAllPoints()
+        self:SetPoint(newOpts.point, parent, newOpts.point, pixelperfect(newOpts.x), pixelperfect(newOpts.y))
+    end
+
+    button:SetIcon(button.icon)
+    button:SetDurationBar(button.bar)
+    button:SetApplicationCount(button.count)
+
+    local parent = button:GetParent()
+    button:SetPoint(widgetOptions.point, parent, widgetOptions.point, pixelperfect(widgetOptions.x), pixelperfect(widgetOptions.y))
+end
+
+SlotTypes.Corner = function (button, slotName, widgetOptions)
+    CreateAuraButtonCornerIndicator(button, widgetOptions)
+    button:SetHideTooltipInCombat(true)
+    button:AddDispelTypeTexture(button.texture, dispelOptions)
+
+    local parent = button:GetParent()
+    button:SetPoint(widgetOptions.point, parent, widgetOptions.point, pixelperfect(widgetOptions.x), pixelperfect(widgetOptions.y))
+end
+
+local function GetAuraSlotInitializer(slotName, frameType)
+    return function(button)
+        button.slotName = slotName
+        local widgetOptions = Aptechka.db.global.auraSlots[slotName]
+        -- local frameType = widgetOptions.frameType
+        local constructor = SlotTypes[frameType]
+        assert(constructor)
+        constructor(button, slotName, widgetOptions)
+    end
+end
+
 
 AptechkaDefaultConfig.GridSkin = function(self)
     Aptechka = _G.Aptechka
@@ -3685,16 +3771,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
 
     buffs:AddAuraGroup("bars", "HELPFUL|PLAYER", {
         maxFrameCount = 4,
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "bars"
-            CreateAuraButtonIconBar(button, config.auraSlots["bars"])
-            button:SetHideTooltipInCombat(true)
-
-            button.bar:SetFrameLevel(FRAMELEVEL.BAR+10)
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-            button:AddPandemicRegion(button.pandemic)
-        end,
+        initializeFrame = GetAuraSlotInitializer("bars", "BarGroup"),
     });
     buffs:SetAuraGroupCandidateFilters("bars", {
         includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bars")
@@ -3711,22 +3788,7 @@ AptechkaDefaultConfig.GridSkin = function(self)
 
 
     buffs:AddAuraSlot("bar4", "HELPFUL|PLAYER", {
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "bar4"
-            CreateAuraButtonIconBar(button, config.auraSlots["bar4"], true)
-            button:SetFrameLevel(FRAMELEVEL.BAR+20)
-
-            button:SetHideTooltipInCombat(true)
-            local opts = config.auraSlots["bar4"]
-            if opts.sampleRect then
-                button:SetIcon(button.icon)
-            end
-            button:SetDurationBar(button.bar)
-            button:SetApplicationCount(button.text)
-            button:AddPandemicRegion(button.pandemic)
-
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, pixelperfect(2))
-        end,
+        initializeFrame = GetAuraSlotInitializer("bar4", "Bar"),
     });
     buffs:SetAuraSlotCandidateFilters("bar4", {
         includeSpellIDs = Aptechka:GetSpellsForAuraSlot("bar4")
@@ -3739,48 +3801,18 @@ AptechkaDefaultConfig.GridSkin = function(self)
         candidateFilters = {
             includeSpellIDs = config.auraSlotSpells["PersonalDefensive"]
         },
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "PersonalDefensive"
-            CreateAuraButtonBarIcon(button, config.auraSlots["PersonalDefensive"])
-            -- button:SetHideTooltipInCombat(true)
-
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-            button:SetApplicationCount(button.count)
-
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5, -9)
-        end,
+        initializeFrame = GetAuraSlotInitializer("PersonalDefensive", "Icon"),
     });
 
     buffs:AddAuraSlot("OffensiveCD", "HELPFUL", {
         candidateFilters = {
             includeSpellIDs = config.auraSlotSpells["OffensiveCD"]
         },
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "PersonalDefensive"
-            CreateAuraButtonBarIcon(button, config.auraSlots["OffensiveCD"])
-            -- button:SetHideTooltipInCombat(true)
-
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-            button:SetApplicationCount(button.count)
-
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 5-pixelperfect(13), -9)
-        end,
+        initializeFrame = GetAuraSlotInitializer("OffensiveCD", "Icon"),
     });
 
     buffs:AddAuraSlot("Protective", "HELPFUL", {
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "PersonalDefensive"
-            CreateAuraButtonBarIcon(button, config.auraSlots["Protective"])
-            -- button:SetHideTooltipInCombat(true)
-
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-            button:SetApplicationCount(button.count)
-
-            button:SetPoint("TOPRIGHT", self, "TOPRIGHT", 2, 2)
-        end,
+        initializeFrame = GetAuraSlotInitializer("Protective", "Icon"),
     });
     buffs:SetAuraSlotCandidateFilters("Protective", {
         includeSpellIDs = Aptechka:GetSpellsForAuraSlot("Protective")
@@ -3790,30 +3822,11 @@ AptechkaDefaultConfig.GridSkin = function(self)
         candidateFilters = {
             includeSpellIDs = config.auraSlotSpells["BigDefensive"]
         },
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "BigDefensive"
-            CreateAuraButtonBarIcon(button, config.auraSlots["BigDefensive"])
-            button:SetHideTooltipInCombat(true)
-
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-            button:SetApplicationCount(button.count)
-
-            button:SetPoint("CENTER", self, "CENTER", 0, 0)
-        end,
+        initializeFrame = GetAuraSlotInitializer("BigDefensive", "Icon"),
     });
 
     buffs:AddAuraSlot("ActiveMitigation", "HELPFUL", {
-        initializeFrame = function(button) -- local auraButton = CreateFrame("AuraButton", nil, container, "CustomAuraButtonTemplate");
-            button.slotName = "ActiveMitigation"
-            CreateAuraButtonIconBar(button, config.auraSlots["ActiveMitigation"])
-
-            button:SetIcon(button.icon)
-            button:SetDurationBar(button.bar)
-
-            local pixel = pixelperfect(1)
-            button:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 5, -4*pixel)
-        end,
+        initializeFrame = GetAuraSlotInitializer("ActiveMitigation", "Bar"),
     });
     buffs:SetAuraSlotCandidateFilters("ActiveMitigation", {
         includeSpellIDs = Aptechka:GetSpellsForAuraSlot("ActiveMitigation")

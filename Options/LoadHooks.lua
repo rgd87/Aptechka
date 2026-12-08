@@ -24,6 +24,10 @@ highlightingFrame.name = highlightingName
 highlightingFrame.parent = "Aptechka"
 -- InterfaceOptions_AddCategory(highlightingFrame);
 
+
+local auraSlotsOptName, auraSlotsName, auraSlotsFrame = ns.MakeAuraSlotsSettings()
+
+
 local _, widgetsName, widgetsFrame = ns.CreateWidgetConfig(L"Widgets"..newFeatureIcon, "Aptechka")
 widgetsFrame.name = widgetsName
 widgetsFrame.parent = "Aptechka"
@@ -86,6 +90,10 @@ function f.Open()
                 text = highlightingName,
             },
             ]]
+            {
+                value = auraSlotsOptName,
+                text = auraSlotsName,
+            },
             {
                 value = "WIDGETCONFIG",
                 text = widgetsName,
