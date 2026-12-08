@@ -3540,7 +3540,7 @@ local function Reconf(self)
 
         local debuffContainer = self.DebuffContainer
         debuffContainer:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
-        local stripSize = pixelperfect(config.auraContainers["debuffIcons"].widgetOptions.stripSize)
+        local stripSize = pixelperfect(config.auraSlots["debuffIcons"].stripSize)
         debuffContainer:SetFlowLayoutPadding(0,0,0,pixelperfect(stripSize-1)) -- LRTB
 
         --[=[
